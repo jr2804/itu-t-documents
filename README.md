@@ -1,7 +1,7 @@
 # ITU-T Documents
 
 <p align="center">
-  <img alt="Repository banner showing a glowing database linked to a wireframe globe" src="assets/banner.jpg" width="100%">
+  <img alt="ITU-T Documents banner with document-type tags, a glowing wireframe globe, and Study Group 12 meeting details" src="assets/banner.jpg" width="100%">
 </p>
 
 > Download and query ITU-T meeting documents (contributions, temporary documents, collective letters, reports) via API, CLI and MCP.
