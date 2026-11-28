@@ -1,5 +1,9 @@
 # ITU-T Documents
 
+<p align="center">
+  <img alt="Repository banner showing a glowing database linked to a wireframe globe" src="assets/banner.jpg" width="100%">
+</p>
+
 > Download and query ITU-T meeting documents (contributions, temporary documents, collective letters, reports) via API, CLI and MCP.
 
 <p align="center">
