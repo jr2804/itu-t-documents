@@ -22,12 +22,12 @@ written by hand.
 ## Ownership
 
 - `index.md` — the landing page of the site.
-- `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`, `catalogue.md` —
-  the guide.
+- `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`,
+  `how-it-works.md`, `catalogue.md` — the guide.
 - `reference/api.md` — the generated reference. Never edit it by hand.
 - `reference/itu-dms.md` — the write-up of the reverse engineered ITU-T web
   site. It is a record of measurements, not a description of wishes.
-- `release.md`, `contributing.md` — the development pages.
+- `development.md`, `release.md`, `contributing.md` — the development pages.
 - `credits.md`, `license.md`, `code_of_conduct.md` — the boilerplate pages.
 - `assets/figures/` — the sources (`.mmd`, `.py`) and the rendered
   `-light.svg` / `-dark.svg` pairs of the figures.
@@ -61,6 +61,12 @@ written by hand.
 - The README is the landing page of the repository. The site has its own
   landing page in `index.md`; the README is not included, because its links
   are relative to the repository and would break in the site.
+- The README addresses the user of the package: what it does, how it is
+  installed (`uv tool install`, `uv add`, `uvx`), the three interfaces and the
+  links into the site. The development instructions — the setup from a clone,
+  the tasks of the project, the version scheme and the releases — live in the
+  documentation, not in the README. A page that grows a second audience moves
+  into `docs/`.
 - A new page goes into the navigation of `zensical.toml` in the same change.
 - A change of the package that the guide describes — a new command, a new
   setting, a new error — is documented in the same change.

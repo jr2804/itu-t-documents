@@ -1,0 +1,10 @@
+flowchart LR
+    Clients["itu-t-documents<br/>CLI · Python API · MCP server"] -->|requests| Http["HTTP client<br/>hishel response cache"]
+    Http <-->|listing, detail page| Site["ITU-T DMS<br/>www.itu.int"]
+    Http -->|parses| Scrapers["Scrapers<br/>lxml"]
+    Scrapers -->|metadata| Store[("Metadata store<br/>metadata.db")]
+    Store -->|answers| Clients
+    Clients -->|downloads| Ties["TIES login<br/>auth.itu.int / login.itu.int"]
+    Ties -->|session cookie| Site
+    Site -->|document file| Files[("File cache<br/>files/")]
+    Files -->|served from disk| Clients

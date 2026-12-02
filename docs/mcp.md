@@ -15,14 +15,8 @@ caches or the ITU-T, and closes it again.
 
 ## Registering the server
 
-Add it to the configuration of your agent. For Claude Code:
-
-```bash
-claude mcp add itu-t-documents -- itu-t-documents mcp
-```
-
-For any other client, the entry is the same — the command that starts the
-server and the environment it inherits:
+Add it to the configuration of your agent — the command that starts the
+server and the environment it inherits are all it needs:
 
 ```json
 {

@@ -17,6 +17,7 @@ nav = [
     { "The command line" = "cli.md" },
     { "The Python API" = "python-api.md" },
     { "The MCP server" = "mcp.md" },
+    { "How it works" = "how-it-works.md" },
     { "The catalogue of the ITU-T" = "catalogue.md" },
   ] },
   { "Reference" = [
@@ -24,6 +25,7 @@ nav = [
     { "The ITU-T Document Management System" = "reference/itu-dms.md" },
   ] },
   { "Development" = [
+    { "Development" = "development.md" },
     { "Contributing" = "contributing.md" },
     { "Releasing" = "release.md" },
     { "Code of Conduct" = "code_of_conduct.md" },

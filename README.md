@@ -46,30 +46,29 @@ the second question about a meeting is answered without a request to
 ## Install
 
 The package needs **Python 3.13 or newer**. The free-threaded build of
-CPython 3.14 is supported as well.
-
-From a clone:
-
-```bash
-git clone https://github.com/jr2804/itu-t-documents.git
-cd itu-t-documents
-mise dev              # syncs the environment with every extra and group
-uv run itu-t-documents --help
-```
-
-`mise dev` runs `uv sync -U --dev --all-extras --all-groups`; without
-[mise](https://mise.jdx.dev/) the plain `uv sync --dev --all-extras
---all-groups` does the same. From a clone, every command in this README is
-run with `uv run` in front of it.
-
-Every push to `main` is a release: the workflow tags the commit with the next
-[CalVer](https://calver.org/) version, builds the artifacts and publishes them
-to PyPI as `itu-t-documents`. The first release is cut by the next push to
-`main`, and from then on the published version installs with:
+CPython 3.14 is supported as well. It is published on PyPI as
+`itu-t-documents`.
 
 ```bash
 uv tool install itu-t-documents
 ```
+
+The command lands in `~/.local/bin` and is available as `itu-t-documents`.
+To use the package in a project of your own:
+
+```bash
+uv add itu-t-documents
+```
+
+And to run it once, without installing it:
+
+```bash
+uvx itu-t-documents meetings --study-group 12
+```
+
+[Getting started](https://jr2804.github.io/itu-t-documents/getting-started/)
+lists the other ways to install it — `pipx`, `pip` and a clone of the
+repository — and walks through the first steps.
 
 ## Quick start
 
@@ -137,56 +136,6 @@ itu-t-documents download --document T25-SG12-COL-0001 --format MSW --language F
 
 The file is written into the file cache and its path is printed. Add
 `--output-file ~/report.docx` to write it somewhere else.
-
-## How it works
-
-```mermaid
-flowchart TD
-    PKG["itu-t-documents<br/>command line · Python API · MCP server"]
-    HTTP["HTTP client<br/>hishel response cache"]
-    PARSE["Scrapers<br/>lxml"]
-    META[("Metadata store<br/>metadata.db")]
-    FILES[("File cache<br/>files/")]
-    DMS["ITU-T DMS<br/>www.itu.int"]
-    TIES["TIES login<br/>auth.itu.int / login.itu.int"]
-
-    PKG -->|"requests"| HTTP
-    HTTP <-->|"listing, detail page"| DMS
-    HTTP -->|"parses"| PARSE
-    PARSE -->|"metadata"| META
-    META -->|"answers"| PKG
-    PKG -->|"downloads"| TIES
-    TIES -->|"session cookie"| DMS
-    DMS -->|"document file"| FILES
-    FILES -->|"served from disk"| PKG
-
-    classDef face fill:#f2f4f7,stroke:#5b6472,color:#1f2430
-    classDef local fill:#fdece2,stroke:#c2410c,color:#4a1d05
-    classDef ties fill:#e6f4ea,stroke:#2f7a45,color:#12331f
-    classDef remote fill:#e8eef7,stroke:#3f6fa8,color:#12263f
-
-    class PKG face
-    class HTTP,PARSE,META,FILES local
-    class TIES ties
-    class DMS remote
-```
-
-Four facts make the package behave the way it does:
-
-- **Only the download needs an account.** The meetings, the questions, the
-  structure of a study group and the metadata of every document are public.
-- **The HTTP cache follows the rules of RFC 9111.** It honours the caching
-  headers of the ITU-T, so a page is fetched again when the site says it
-  changed.
-- **A listing is never stored half.** The number of documents the ITU-T
-  reports is compared with the number that was parsed; an incomplete listing
-  is refused instead of being stored silently.
-- **The caches do not expire.** A document that was downloaded once is served
-  from the disk, and a question about a meeting that was synchronised is
-  answered from the database.
-
-The URL layout, the numbering scheme and the authentication chain of the DMS
-are written up in [the reference](https://jr2804.github.io/itu-t-documents/reference/itu-dms/).
 
 ## The three interfaces
 
@@ -308,10 +257,18 @@ question about stored data is answered offline.
 | `list_structure` | *"Which working groups does SG13 have?"* |
 | `search_structure` | *"Which working group deals with speech?"* |
 
-Register it with an agent:
+Register it with your agent — the command that starts the server and the
+environment it inherits are all it needs:
 
-```bash
-claude mcp add itu-t-documents -- itu-t-documents mcp
+```json
+{
+  "mcpServers": {
+    "itu-t-documents": {
+      "command": "itu-t-documents",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
 See [the guide to the MCP server](https://jr2804.github.io/itu-t-documents/mcp/).
@@ -434,9 +391,11 @@ source, and [zensical](https://github.com/jr2804/zensical) builds it.
 | [The command line](https://jr2804.github.io/itu-t-documents/cli/) | every command and every option |
 | [The Python API](https://jr2804.github.io/itu-t-documents/python-api/) | the API, the models, the catalogue, the caches, the errors |
 | [The MCP server](https://jr2804.github.io/itu-t-documents/mcp/) | the tools and the questions they answer |
+| [How it works](https://jr2804.github.io/itu-t-documents/how-it-works/) | the parts of the package and the way they work together |
 | [The catalogue of the ITU-T](https://jr2804.github.io/itu-t-documents/catalogue/) | the study periods, the study groups, the working groups, the questions |
 | [The ITU-T DMS](https://jr2804.github.io/itu-t-documents/reference/itu-dms/) | the URL layout and the numbering scheme, as they were measured |
 | [API reference](https://jr2804.github.io/itu-t-documents/reference/api/) | the generated reference of every public class and function |
+| [Development](https://jr2804.github.io/itu-t-documents/development/) | the setup, the tasks and the releases — for the people who work on the package |
 
 ### For AI agents
 
@@ -457,59 +416,11 @@ is verified with
 Contributions are welcome. Open an issue before a large change, so the
 approach can be discussed, and send a pull request for the rest.
 
-```bash
-git clone https://github.com/jr2804/itu-t-documents.git
-cd itu-t-documents
-mise dev          # installs the tools and syncs the environment
-mise test         # pytest with the 100% coverage gate
-mise lint         # ruff
-mise all          # test, lint, spell, format, format-md and docs in one pass
-```
-
 The [contributing guide](https://jr2804.github.io/itu-t-documents/contributing/) describes the setup, the
 quality gates and the conventions of the project, and the
 [code of conduct](https://jr2804.github.io/itu-t-documents/code_of_conduct/) says how to behave in it.
-
-## Development
-
-| Command | What it does |
-|---------|--------------|
-| `mise dev` | sync the development dependencies |
-| `mise test` | pytest with the 100% coverage gate |
-| `mise lint` | ruff, with the fixes applied |
-| `mise typecheck` | ty, the static type checker |
-| `mise spell` | codespell over the source and the tests |
-| `mise format` | reorder, format and sort the imports |
-| `mise format-md` | reformat the Markdown with rumdl |
-| `mise docs` | build the documentation site |
-| `mise version` | print the version the build backend resolves |
-| `mise all` | test, lint, spell, format, format-md and docs, in one pass |
-
-The version of the package is a [CalVer](https://calver.org/) version —
-`YYYY.MM.N`, e.g. `2026.11.1` — and it is derived from the git tag, never
-written into `pyproject.toml`. Every push to `main` is a release; the
-procedure is documented in [the release guide](https://jr2804.github.io/itu-t-documents/release/).
-
-### Built with
-
-| Layer | Tool | Purpose |
-|-------|------|---------|
-| Package manager | [uv](https://docs.astral.sh/uv/) | Fast installs, deterministic lockfile |
-| Task runner | [mise](https://mise.jdx.dev/) | DAG-based tasks, tool version management |
-| Linter + formatter | [ruff](https://docs.astral.sh/ruff/) | Single-binary code quality |
-| Type checker | [ty](https://github.com/google/ty) | Strict type checking |
-| Testing | [pytest](https://pytest.org/) | Test framework with 100% coverage gate |
-| CLI | [Cyclopts](https://cyclopts.readthedocs.io/) | Type-driven CLI parsing and shell completion |
-| HTTP | [httpx](https://www.python-httpx.org/) | HTTP client with the TIES session |
-| HTTP cache | [hishel](https://hishel.com/) | RFC 9111 compliant response cache |
-| Database | [SQLModel](https://sqlmodel.tiangolo.com/) | Typed SQLite metadata store |
-| Settings | [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) | Layered configuration |
-| Parsing | [lxml](https://lxml.de/) | HTML parser for the ITU-T pages |
-| MCP | [FastMCP](https://gofastmcp.com/) | Model Context Protocol server |
-| Spell check | [codespell](https://github.com/codespell-project/codespell) | Code and doc spell checking |
-| Documentation | [Zensical](https://github.com/zensical/zensical) | MkDocs Material with executable examples |
-| Versioning | [uv-dynamic-versioning](https://github.com/ninoseki/uv-dynamic-versioning) | Git tag-based versioning |
-| Hooks | [pre-commit](https://pre-commit.com/) | Automated quality gate |
+The [development page](https://jr2804.github.io/itu-t-documents/development/) lists the tasks of the
+project and how a release is cut.
 
 ## License
 

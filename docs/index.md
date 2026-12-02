@@ -79,6 +79,8 @@ lists the files and shows how they fit together.
   models, the catalogue, the metadata store, the file cache and the errors.
 - [The MCP server](mcp.md) — the tools for an AI agent and the questions they
   answer.
+- [How it works](how-it-works.md) — the parts of the package and the way they
+  work together.
 - [The catalogue of the ITU-T](catalogue.md) — the study periods, the study
   groups, the working groups and the questions under study.
 
@@ -92,6 +94,8 @@ lists the files and shows how they fit together.
 
 ### Development
 
+- [Development](development.md) — the setup of the project, its tasks and its
+  versions.
 - [Contributing](contributing.md) — how to set the project up and what the
   quality gates are.
 - [Releasing](release.md) — the version scheme and how a release is cut.
