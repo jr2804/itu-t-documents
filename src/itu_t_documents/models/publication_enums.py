@@ -20,6 +20,7 @@ __all__ = [
     "PublicationKind",
     "PublicationStatus",
     "Sector",
+    "matches_format",
 ]
 
 
@@ -145,3 +146,31 @@ PATCH_LETTERS_INVERSE: dict[ComponentKind, str] = {
     ComponentKind.AMENDMENT: "Amd",
     ComponentKind.CORRIGENDUM: "Cor",
 }
+
+
+#: The bytes a file of each format begins with. The access policy of the
+#: ITU answers a protected document with a page when the session of the
+#: account is not effective, and that page is served with the status code
+#: 200 — only the bytes of the answer tell a document from the page. A
+#: Word document is an archive or, when it was submitted in the old format,
+#: an OLE compound file.
+_FORMAT_SIGNATURES: dict[PublicationFormat, tuple[bytes, ...]] = {
+    PublicationFormat.PDF: (b"%PDF",),
+    PublicationFormat.EPUB: (b"PK",),
+    PublicationFormat.WORD: (b"PK", b"\xd0\xcf\x11\xe0"),
+    PublicationFormat.ZIP: (b"PK",),
+}
+
+
+def matches_format(file_format: PublicationFormat, content: bytes) -> bool:
+    """Whether the bytes are the beginning of a file of the given format.
+
+    Args:
+        file_format: The format the file was asked for.
+        content: The first bytes of the answer of the ITU.
+
+    Returns:
+        Whether the bytes belong to a file of that format.
+    """
+    stripped = content.lstrip()
+    return any(stripped.startswith(signature) for signature in _FORMAT_SIGNATURES[file_format])

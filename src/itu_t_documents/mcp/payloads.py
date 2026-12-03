@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TypedDict
 
+from itu_t_documents.models.publication_packages import EditionPackage
+from itu_t_documents.models.publications import Component
 from itu_t_documents.models.questions import Person
 from itu_t_documents.storage.queries import DocumentRecord, SourceCount
 
@@ -137,6 +139,25 @@ class DownloadPayload(TypedDict):
     size_bytes: int
 
 
+class ComponentPayload(TypedDict):
+    """An edition of a recommendation or a patch of one."""
+
+    id: str
+    label: str
+    title: str
+    status: str
+    approved: str | None
+    kind: str
+
+
+class PackagePayload(TypedDict):
+    """An edition of a recommendation with the patches that belong to it."""
+
+    index: int
+    edition: ComponentPayload
+    patches: list[ComponentPayload]
+
+
 def document_payload(record: DocumentRecord) -> DocumentPayload:
     """Convert a document record into a JSON friendly payload."""
     return {
@@ -170,3 +191,24 @@ def source_payload(count: SourceCount) -> SourcePayload:
 def person_payload(person: Person) -> PersonPayload:
     """Convert a person into a JSON friendly payload."""
     return {"name": person.name, "role": person.role.value, "organization": person.organization}
+
+
+def package_payload(package: EditionPackage, index: int) -> PackagePayload:
+    """Convert a package of the editions into a JSON friendly payload."""
+    return {
+        "index": index,
+        "edition": component_payload(package.base),
+        "patches": [component_payload(patch) for patch in package.patches],
+    }
+
+
+def component_payload(component: Component) -> ComponentPayload:
+    """Convert a component of a recommendation into a JSON friendly payload."""
+    return {
+        "id": str(component.id),
+        "label": component.label,
+        "title": component.title,
+        "status": component.status.value,
+        "approved": component.approved_on.isoformat() if component.approved_on else None,
+        "kind": component.kind.value,
+    }

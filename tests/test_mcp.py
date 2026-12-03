@@ -18,6 +18,10 @@ from itu_t_documents.mcp.payloads import document_payload, person_payload, sourc
 from itu_t_documents.models.catalogue import StudyGroup, StudyGroupStructure
 from itu_t_documents.models.documents import DocumentRef
 from itu_t_documents.models.enums import DocFormat, DocLanguage, DocType, Role
+from itu_t_documents.models.publication_enums import PublicationFormat, PublicationStatus
+from itu_t_documents.models.publication_ids import ComponentId
+from itu_t_documents.models.publication_packages import EditionPackage
+from itu_t_documents.models.publications import Component, Rendition
 from itu_t_documents.models.questions import Person, Question, WorkingGroup
 from itu_t_documents.storage.queries import DocumentRecord, SourceCount
 
@@ -167,6 +171,42 @@ class FakeApi:
         """Return the documents of the fake study group."""
         self.calls.append(("find_documents", kwargs))
         return self.documents
+
+    def recommendation_packages(self, address: str) -> list[EditionPackage]:
+        """Return the packages of the editions of a recommendation."""
+        self.calls.append(("recommendation_packages", address))
+        return [
+            EditionPackage(
+                base=Component(
+                    id=ComponentId.parse("T-REC-P.501-202607-I"),
+                    label="P.501 (07/26)",
+                    title="Test signals for use in telephony",
+                    status=PublicationStatus.IN_FORCE,
+                )
+            )
+        ]
+
+    def recommendation_component(self, address: str) -> Component:
+        """Return a component of a recommendation."""
+        self.calls.append(("recommendation_component", address))
+        return Component(
+            id=ComponentId.parse(address),
+            label="P.501 (07/26)",
+            title="Test signals for use in telephony",
+            status=PublicationStatus.IN_FORCE,
+            renditions=[
+                Rendition(
+                    format=PublicationFormat.PDF,
+                    size=6346809,
+                    url="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-P.501-202607-I!!PDF-E",
+                )
+            ],
+        )
+
+    def download_publication(self, address: str, **kwargs) -> list[Path]:
+        """Return the paths of the downloaded publications."""
+        self.calls.append(("download_publication", address, kwargs))
+        return [Path("/tmp/P-501/PDF-E.pdf")]
 
 
 def test_list_meetings_tool(fake_api: FakeApi) -> None:
@@ -460,6 +500,33 @@ def test_search_structure_tool(fake_api: FakeApi) -> None:
     payload = _payload(result)
     assert payload[0]["code"] == "Q5/12"
     assert payload[0]["kind"] == "question"
+
+
+def test_recommendation_packages_tool(fake_api: FakeApi) -> None:
+    """The packages tool returns the editions of a recommendation."""
+    result = _call("recommendation_packages", {"address": "P.501"})
+
+    payload = _payload(result)
+    assert payload[0]["edition"]["label"] == "P.501 (07/26)"
+    assert payload[0]["edition"]["status"] == "In force"
+    assert payload[0]["patches"] == []
+    assert ("recommendation_packages", "P.501") in fake_api.calls
+
+
+def test_recommendation_component_tool(fake_api: FakeApi) -> None:
+    """The component tool returns the edition of a recommendation."""
+    result = _call("recommendation_component", {"address": "T-REC-P.501-202607-I"})
+
+    payload = _payload(result)
+    assert payload["label"] == "P.501 (07/26)"
+    assert payload["status"] == "In force"
+
+
+def test_download_recommendation_tool(fake_api: FakeApi) -> None:
+    """The download tool returns the path of the downloaded publication."""
+    result = _call("download_recommendation", {"address": "P.501"})
+
+    assert _payload(result) == ["/tmp/P-501/PDF-E.pdf"]
 
 
 @pytest.fixture

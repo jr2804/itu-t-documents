@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from itu_t_documents.config.settings import Settings
 from itu_t_documents.http.client import ItuClient
 from itu_t_documents.models.catalogue import StudyGroup, StudyGroupStructure
 from itu_t_documents.models.documents import DocumentRef, MeetingId
@@ -72,3 +73,16 @@ class CatalogueHost(Protocol):
     def current_period() -> StudyPeriod:
         """The study period of the current year."""
         ...
+
+
+class PublicationHost(Protocol):
+    """What the publication operations need from the class they are mixed into."""
+
+    client: ItuClient
+    """The HTTP client the operations read the ITU with."""
+
+    store: MetadataStore
+    """The metadata store the operations write the downloads into."""
+
+    settings: Settings
+    """The configuration the operations take their defaults from."""

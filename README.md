@@ -42,6 +42,9 @@ the second question about a meeting is answered without a request to
   downloaded documents on disk.
 - **Three interfaces** — one command line tool, one Python API and one MCP
   server for AI agents, all on top of the same caches.
+- **The recommendations** — the recommendations of the ITU-T and the ITU-R,
+  their editions and the errata, amendments and corrigenda that belong to
+  them, in force and superseded.
 
 ## Install
 
@@ -154,6 +157,8 @@ The file is written into the file cache and its path is printed. Add
 | `documents` | search the documents in the local database |
 | `top-sources` | count the most prolific sources of the stored meetings |
 | `download` | download a document |
+| `recommendation` | show the editions of a recommendation and the patches that belong to them |
+| `download-recommendation` | download an edition of a recommendation |
 | `auth` | check whether the TIES credentials are configured and usable |
 | `mcp` | run the MCP server over stdio |
 
@@ -176,6 +181,8 @@ The options:
 | `--format` | `download` | `PDF`, `MSW` (Word), `ZIP` or `HTM` | `PDF` |
 | `--language` | `download` | `E`, `F`, `S`, `A`, `C` or `R` | `E` |
 | `--output-file`, `-o` | `download` | a path to write the document to | the file cache |
+| `--package` | `recommendation`, `download-recommendation` | the position of the edition: `0` is the oldest, `-1` the newest | the edition in force |
+| `--with-patches` | `download-recommendation` | download the errata, the amendments and the corrigenda of the edition as well | off |
 
 The study group, the study period, the meeting and the output file can also
 be set in the environment:
@@ -256,6 +263,9 @@ question about stored data is answered offline.
 | `list_study_groups` | *"Which study groups does the ITU-T have?"* |
 | `list_structure` | *"Which working groups does SG13 have?"* |
 | `search_structure` | *"Which working group deals with speech?"* |
+| `recommendation_packages` | *"Which editions of P.501 are there, and what was amended?"* |
+| `recommendation_component` | *"In which formats is P.501 published?"* |
+| `download_recommendation` | *"Download the English PDF of the current P.501"* |
 
 Register it with your agent — the command that starts the server and the
 environment it inherits are all it needs:
@@ -392,6 +402,7 @@ source, and [zensical](https://github.com/jr2804/zensical) builds it.
 | [The Python API](https://jr2804.github.io/itu-t-documents/python-api/) | the API, the models, the catalogue, the caches, the errors |
 | [The MCP server](https://jr2804.github.io/itu-t-documents/mcp/) | the tools and the questions they answer |
 | [How it works](https://jr2804.github.io/itu-t-documents/how-it-works/) | the parts of the package and the way they work together |
+| [The publications](https://jr2804.github.io/itu-t-documents/publications/) | the recommendations, their editions and the patches that belong to them |
 | [The catalogue of the ITU-T](https://jr2804.github.io/itu-t-documents/catalogue/) | the study periods, the study groups, the working groups, the questions |
 | [The ITU-T DMS](https://jr2804.github.io/itu-t-documents/reference/itu-dms/) | the URL layout and the numbering scheme, as they were measured |
 | [API reference](https://jr2804.github.io/itu-t-documents/reference/api/) | the generated reference of every public class and function |

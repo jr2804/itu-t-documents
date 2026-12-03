@@ -45,6 +45,10 @@ class ItuClient(Protocol):
         """Return the decoded body of a page."""
         ...
 
+    def get_file(self, url: str) -> httpx.Response:
+        """Return the response of a file, without the HTTP cache."""
+        ...
+
     def authenticate(self, target: str | None = None) -> httpx.Client:
         """Log in and return the authenticated client.
 
@@ -130,6 +134,20 @@ class ItuHttpClient:
         response = self.get(url)
         response.raise_for_status()
         return decode(response)
+
+    def get_file(self, url: str) -> httpx.Response:
+        """Fetch a file, without the HTTP cache and without a session.
+
+        The files of the publications are large and are fetched once, so
+        they are not kept in the HTTP cache.
+
+        Args:
+            url: The absolute URL to fetch.
+
+        Returns:
+            The response; the status code has to be checked by the caller.
+        """
+        return self._session_client.get(url)
 
     def authenticate(self, target: str | None = None) -> httpx.Client:
         """Log in to the DMS and return the authenticated client.

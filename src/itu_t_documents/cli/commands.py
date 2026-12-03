@@ -10,10 +10,11 @@ from itu_t_documents.cli.formatting import print_documents
 from itu_t_documents.cli.startup import auth, default, mcp
 from itu_t_documents.models.documents import DocumentRef, MeetingId
 from itu_t_documents.models.enums import DocFormat, DocLanguage, DocType
+from itu_t_documents.models.publication_packages import EditionPackage
 from itu_t_documents.models.study_periods import StudyPeriod
 from itu_t_documents.urls import DEFAULT_STUDY_GROUP, period_index
 
-__all__ = ["auth", "default", "mcp"]
+__all__ = ["auth", "default", "download_recommendation", "mcp", "recommendation"]
 
 
 def sync(
@@ -190,3 +191,79 @@ def _period(label: str | None) -> StudyPeriod:
     empty string leaves it, counts as not given.
     """
     return StudyPeriod.parse(label) if label else StudyPeriod.current()
+
+
+def recommendation(
+    address: args.RecommendationAddress,
+    package: args.PackageIndex = None,
+) -> None:
+    """Show the editions of a recommendation and the patches that belong to them.
+
+    The editions are listed from the oldest to the newest one; the last is
+    the edition in force. The patches of an edition — the errata, the
+    amendments and the corrigenda — are listed under it. With a package, the
+    renditions of that edition are listed as well.
+    """
+    with ItuDocuments() as api:
+        packages = api.recommendation_packages(address)
+        if not packages:
+            print(f"The ITU publishes no edition of {address}.")
+            return
+        if package is not None:
+            selected = api.recommendation_package(address, package)
+            packages = [selected]
+            position = package
+        else:
+            position = 0
+        for item in packages:
+            marker = "*" if item.base.status.value == "In force" else " "
+            print(f"{position:>3}{marker} {item.base.label:<30} {item.base.status.value:<11} {item.base.title}")
+            for patch in item.patches:
+                print(f"      + {patch.label:<28} {patch.status.value:<11} {patch.title}")
+            position += 1
+        if package is not None:
+            _print_renditions(api, packages[0])
+
+
+def _print_renditions(api: ItuDocuments, package: EditionPackage) -> None:
+    """Print the renditions of the edition of a package."""
+    component = api.recommendation_component(str(package.base.id))
+    if not component.renditions:
+        print("      The ITU publishes no file for this edition.")
+        return
+    for rendition in component.renditions:
+        access = "free" if rendition.access.value == "FREE" else "TIES"
+        print(f"      {rendition.format.value:<5} {rendition.language.value} {access:<5} {rendition.size:>9} bytes")
+
+
+def download_recommendation(
+    address: args.RecommendationAddress,
+    *,
+    package: args.PackageIndex = None,
+    file_format: args.PublicationFileFormat = None,
+    language: args.PublicationLanguage = None,
+    output_file: args.OutputFile = None,
+    with_patches: args.WithPatches = False,
+) -> None:
+    """Download an edition of a recommendation from the ITU.
+
+    The default is the edition in force, in the format and the language of
+    the configuration. A publication that the ITU publishes as an archive of
+    documents is unpacked, and the files it holds are listed.
+    """
+    with ItuDocuments() as api:
+        paths = api.download_publication(
+            address,
+            package=package,
+            file_format=file_format,
+            language=language,
+            output_file=Path(output_file) if output_file else None,
+            with_patches=with_patches,
+        )
+    for path_file in paths:
+        if path_file.is_dir():
+            print(f"{path_file}/")
+            for entry in sorted(path_file.iterdir()):
+                print(f"  {entry.name} ({entry.stat().st_size} bytes)")
+        else:
+            print(f"{path_file} ({path_file.stat().st_size} bytes)")

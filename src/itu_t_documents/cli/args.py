@@ -8,6 +8,7 @@ from typing import Annotated, Any
 from cyclopts import Parameter
 
 from itu_t_documents.models.enums import DocFormat, DocLanguage, DocType
+from itu_t_documents.models.publication_enums import PublicationFormat
 
 APP_NAME_UPPERCASE = "ITU_T_DOCUMENTS"
 
@@ -150,5 +151,51 @@ SearchText = Annotated[
         name="--search",
         alias="-s",
         help="Text to look for, e.g. speech",
+    ),
+]
+
+
+RecommendationAddress = Annotated[
+    str,
+    Parameter(
+        help="Address of the recommendation, e.g. P.501, p501 or R-BT.500",
+    ),
+]
+
+PackageIndex = Annotated[
+    int | None,
+    Parameter(
+        name="--package",
+        help="Position of the edition: 0 is the oldest one, -1 the newest — the edition in force",
+    ),
+]
+
+PublicationFileFormat = Annotated[
+    PublicationFormat | None,
+    Parameter(
+        name="--format",
+        choices=[file_format.value for file_format in PublicationFormat],
+        converter=lambda _type, tokens: PublicationFormat(str(tokens[0].value).upper()),
+        show_default=False,
+        help="Format of the publication: PDF, EPUB, WORD or ZIP. Defaults to the format of the configuration.",
+    ),
+]
+
+PublicationLanguage = Annotated[
+    DocLanguage | None,
+    Parameter(
+        name="--language",
+        choices=[language.value for language in DocLanguage],
+        converter=lambda _type, tokens: _enum_value(DocLanguage, tokens),
+        show_default=False,
+        help="Language code: E (English), F (French), S (Spanish), A (Arabic), C (Chinese), R (Russian). Defaults to the language of the configuration.",
+    ),
+]
+
+WithPatches = Annotated[
+    bool,
+    Parameter(
+        name="--with-patches",
+        help="Download the errata, the amendments and the corrigenda of the edition as well",
     ),
 ]

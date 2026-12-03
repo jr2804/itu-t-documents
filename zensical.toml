@@ -17,12 +17,14 @@ nav = [
     { "The command line" = "cli.md" },
     { "The Python API" = "python-api.md" },
     { "The MCP server" = "mcp.md" },
+    { "The publications" = "publications.md" },
     { "How it works" = "how-it-works.md" },
     { "The catalogue of the ITU-T" = "catalogue.md" },
   ] },
   { "Reference" = [
     { "API reference" = "reference/api.md" },
     { "The ITU-T Document Management System" = "reference/itu-dms.md" },
+    { "The publications of the ITU" = "reference/publications.md" },
   ] },
   { "Development" = [
     { "Development" = "development.md" },

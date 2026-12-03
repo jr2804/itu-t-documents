@@ -219,7 +219,7 @@ def parse_component(page_html: str, identifier: ComponentId) -> Component:
     for cell in page.iter("td"):
         style = (cell.get("style") or "").lower()
         if "color: red" in style and not summary:
-            summary = red_text(cell)
+            summary = cell_text(cell) or red_text(cell)
     return Component(
         id=identifier,
         label=label,
@@ -259,7 +259,7 @@ def _renditions(page: HtmlElement) -> list[Rendition]:
         url = ""
         for cell in cells:
             for link in cell.iter("a"):
-                href = link.get("href") or ""
+                href = "".join((link.get("href") or "").split())
                 if "dologin" in href or "dms_pubrec" in href:
                     url = href
                     break

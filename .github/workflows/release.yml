@@ -146,7 +146,7 @@ jobs:
         run: uvx ty check src tests
 
       - name: Spell check
-        run: uvx codespell --check-filenames src/ tests/ docs/ .github/ skills/
+        run: uvx codespell --check-filenames src/ tests/ docs/ .github/ skills/ --skip=tests/fixtures
 
   build:
     name: Build the sdist and the wheel

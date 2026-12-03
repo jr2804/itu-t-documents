@@ -39,18 +39,6 @@ def test_get_text_uses_the_cached_client(tmp_path: Path) -> None:
     assert requested == ["https://www.itu.int/md/T25-SG12/en"]
 
 
-def _client(tmp_path: Path, handler) -> ItuHttpClient:
-    """Return an HTTP client wired to a mock transport."""
-    settings = Settings(cache_dir=tmp_path)
-    client = ItuHttpClient(settings)
-    client._cached_client = httpx.Client(
-        transport=httpx.MockTransport(handler),
-        follow_redirects=True,
-        headers={"User-Agent": settings.user_agent},
-    )
-    return client
-
-
 def test_page_size_cookie_is_set(tmp_path: Path) -> None:
     """The page size cookie is set on both clients."""
     with ItuHttpClient(Settings(cache_dir=tmp_path)) as client:
@@ -149,3 +137,36 @@ def test_http_client_authenticates(tmp_path: Path) -> None:
 
     with ItuHttpClient(settings) as client:
         assert client.settings.has_credentials()
+
+
+def test_get_file_uses_the_session_client(tmp_path: Path) -> None:
+    """A file is fetched through the session client, without the HTTP cache."""
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        return httpx.Response(200, content=b"%PDF-1.4 document")
+
+    with _client(tmp_path, handler) as client:
+        response = client.get_file("https://www.itu.int/rec/dologin_pub.asp?id=T-REC-P.501-202607-I!!PDF-E")
+
+    assert response.content == b"%PDF-1.4 document"
+    assert requested == ["https://www.itu.int/rec/dologin_pub.asp?id=T-REC-P.501-202607-I!!PDF-E"]
+
+
+def _client(tmp_path: Path, handler) -> ItuHttpClient:
+    """Return an HTTP client wired to a mock transport."""
+    settings = Settings(cache_dir=tmp_path)
+    client = ItuHttpClient(settings)
+    transport = httpx.MockTransport(handler)
+    client._cached_client = httpx.Client(
+        transport=transport,
+        follow_redirects=True,
+        headers={"User-Agent": settings.user_agent},
+    )
+    client._session_client = httpx.Client(
+        transport=transport,
+        follow_redirects=True,
+        headers={"User-Agent": settings.user_agent},
+    )
+    return client

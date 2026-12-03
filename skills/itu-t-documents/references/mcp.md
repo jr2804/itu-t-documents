@@ -33,6 +33,9 @@ registered as a stdio server:
 | `search_documents` | The documents that match the filters. | `study_group`, `doc_type`, `meeting`, `question`, `source`, `study_period`, `limit` |
 | `top_sources` | The most prolific sources of the last meetings. | `study_group`, `last_meetings`, `study_period`, `limit` |
 | `download_document` | One file on disk. | `document_id`, `file_format`, `language`, `output_path` |
+| `recommendation_packages` | The editions of a recommendation and their patches. | `address` |
+| `recommendation_component` | One edition of a recommendation. | `address` |
+| `download_recommendation` | One edition of a recommendation on disk. | `address`, `package`, `file_format`, `language`, `with_patches` |
 
 The defaults: `study_group` is 12, `study_period` is the current period for
 the catalogue and every stored period for the documents, `doc_type` is every

@@ -17,6 +17,10 @@ from itu_t_documents.errors import AccessDeniedError, AuthenticationError, Incom
 from itu_t_documents.models.catalogue import StructureGroup, StudyGroup, StudyGroupStructure
 from itu_t_documents.models.documents import MeetingId
 from itu_t_documents.models.enums import DocFormat, DocLanguage, DocType, Role
+from itu_t_documents.models.publication_enums import PublicationFormat, PublicationStatus
+from itu_t_documents.models.publication_ids import ComponentId
+from itu_t_documents.models.publication_packages import EditionPackage
+from itu_t_documents.models.publications import Component, Rendition
 from itu_t_documents.models.questions import Person, Question, WorkingGroup
 from itu_t_documents.models.study_periods import StudyPeriod
 from itu_t_documents.storage.queries import DocumentRecord, SourceCount
@@ -89,6 +93,9 @@ class FakeApi:
         self.calls: list[tuple] = []
         self.truncated = False
         self.catalogue = FakeCatalogue()
+        self.downloaded: Path | None = None
+        self.patches: list[Component] = []
+        self.without_file = False
 
     def __enter__(self) -> FakeApi:
         return self
@@ -136,6 +143,50 @@ class FakeApi:
         """Return the most prolific sources."""
         self.calls.append(("top_sources", study_group, last_meetings, study_period, limit))
         return [SourceCount(source="ITU-T Study Group 12", count=19, contributions=0, temporary_documents=19)]
+
+    def recommendation_packages(self, address: str) -> list[EditionPackage]:
+        """Return the packages of the editions of a recommendation."""
+        self.calls.append(("recommendation_packages", address))
+        return [
+            EditionPackage(
+                base=Component(
+                    id=ComponentId.parse("T-REC-P.501-202607-I"),
+                    label="P.501 (07/26)",
+                    title="Test signals for use in telephony",
+                    status=PublicationStatus.IN_FORCE,
+                ),
+                patches=self.patches,
+            )
+        ]
+
+    def recommendation_package(self, address: str, index: int = -1) -> EditionPackage:
+        """Return one package of the editions of a recommendation."""
+        self.calls.append(("recommendation_package", address, index))
+        return self.recommendation_packages(address)[0]
+
+    def recommendation_component(self, address: str) -> Component:
+        """Return a component of a recommendation."""
+        self.calls.append(("recommendation_component", address))
+        return Component(
+            id=ComponentId.parse(address),
+            label="P.501 (07/26)",
+            title="Test signals for use in telephony",
+            status=PublicationStatus.IN_FORCE,
+            renditions=[
+                Rendition(
+                    format=PublicationFormat.PDF,
+                    size=6346809,
+                    url="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-P.501-202607-I!!PDF-E",
+                )
+            ]
+            if not self.without_file
+            else [],
+        )
+
+    def download_publication(self, address: str, **kwargs) -> list[Path]:
+        """Return the paths of the downloaded publications."""
+        self.calls.append(("download_publication", address, kwargs))
+        return [self.downloaded] if self.downloaded else []
 
 
 class RefusingApi:
@@ -462,14 +513,6 @@ def test_search_command_defaults_to_the_current_period(
     assert "Nothing in 2025-2028" in capsys.readouterr().out
 
 
-@pytest.fixture
-def fake_api(monkeypatch: pytest.MonkeyPatch) -> FakeApi:
-    """Replace the API used by the CLI commands."""
-    api = FakeApi()
-    monkeypatch.setattr(commands, "ItuDocuments", lambda *args, **kwargs: api)
-    return api
-
-
 def test_cli_mcp_command(monkeypatch: pytest.MonkeyPatch) -> None:
     """The mcp command starts the MCP server."""
     started: list[bool] = []
@@ -646,3 +689,103 @@ def test_cli_download_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, c
     commands.download("T25-SG12-C-0192", file_format=DocFormat.PDF, language=DocLanguage.ENGLISH)
 
     assert "7 bytes" in capsys.readouterr().out
+
+
+def test_recommendation_command(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:
+    """The recommendation command lists the editions of a recommendation."""
+    commands.recommendation(address="P.501")
+
+    out = capsys.readouterr().out
+    assert "P.501 (07/26)" in out
+    assert "In force" in out
+    assert ("recommendation_packages", "P.501") in fake_api.calls
+
+
+def test_recommendation_command_with_a_package(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:
+    """The recommendation command lists the renditions of one edition."""
+    commands.recommendation(address="P.501", package=-1)
+
+    out = capsys.readouterr().out
+    assert "PDF" in out
+    assert "6346809" in out
+    assert ("recommendation_package", "P.501", -1) in fake_api.calls
+
+
+def test_download_recommendation_command(fake_api: FakeApi, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    """The download command downloads an edition of a recommendation."""
+    downloaded = tmp_path / "PDF-E.pdf"
+    downloaded.write_bytes(b"%PDF-1.4")
+    fake_api.downloaded = downloaded
+
+    commands.download_recommendation(address="P.501")
+
+    out = capsys.readouterr().out
+    assert str(downloaded) in out
+    assert ("download_publication", "P.501") in [call[:2] for call in fake_api.calls]
+
+
+def test_download_recommendation_command_with_an_output_file(fake_api: FakeApi, tmp_path: Path) -> None:
+    """The download command passes the output file on."""
+    downloaded = tmp_path / "PDF-E.pdf"
+    downloaded.write_bytes(b"%PDF-1.4")
+    fake_api.downloaded = downloaded
+
+    commands.download_recommendation(address="P.501", output_file="report.pdf")
+
+    call = next(call for call in fake_api.calls if call[0] == "download_publication")
+    assert call[2]["output_file"] == Path("report.pdf")
+
+
+def test_recommendation_command_without_an_edition(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:
+    """A recommendation the ITU publishes no edition of is reported."""
+    fake_api.recommendation_packages = lambda address: []
+
+    commands.recommendation(address="P.999")
+
+    assert "no edition of P.999" in capsys.readouterr().out
+
+
+def test_download_recommendation_command_with_a_directory(fake_api: FakeApi, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    """A publication that was unpacked is listed with its files."""
+    directory = tmp_path / "ZIP-E"
+    directory.mkdir()
+    (directory / "document.pdf").write_bytes(b"%PDF-1.4")
+    fake_api.downloaded = directory
+
+    commands.download_recommendation(address="P.501")
+
+    out = capsys.readouterr().out
+    assert "document.pdf" in out
+
+
+def test_recommendation_command_lists_the_patches(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:
+    """The patches of an edition are listed under it."""
+    fake_api.patches = [
+        Component(
+            id=ComponentId.parse("T-REC-P.501-200109-S!Err1"),
+            label="P.501 (2000) Erratum 1 (09/01)",
+            title="Erratum of the edition of 2000",
+            status=PublicationStatus.SUPERSEDED,
+        )
+    ]
+
+    commands.recommendation(address="P.501")
+
+    assert "Erratum 1" in capsys.readouterr().out
+
+
+def test_recommendation_command_with_an_edition_without_a_file(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:
+    """An edition the ITU publishes no file for is reported."""
+    fake_api.without_file = True
+
+    commands.recommendation(address="P.501", package=-1)
+
+    assert "publishes no file" in capsys.readouterr().out
+
+
+@pytest.fixture
+def fake_api(monkeypatch: pytest.MonkeyPatch) -> FakeApi:
+    """Replace the API used by the CLI commands."""
+    api = FakeApi()
+    monkeypatch.setattr(commands, "ItuDocuments", lambda *args, **kwargs: api)
+    return api

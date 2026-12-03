@@ -136,6 +136,25 @@ class DocumentFileRow(SQLModel, table=True):
     revision: int | None = None
 
 
+class PublicationFileRow(SQLModel, table=True):
+    """A downloaded rendition of an edition of a recommendation."""
+
+    __tablename__ = "publication_file"
+
+    id: int | None = Field(default=None, primary_key=True)
+    component_id: str = Field(index=True)
+    recommendation_id: str = Field(index=True)
+    series: str = ""
+    number: str = ""
+    format_code: str
+    language_code: str
+    status: str = ""
+    title: str = ""
+    approved: date | None = None
+    size_bytes: int | None = None
+    path: str = ""
+
+
 def row_id(row: HasIdentifier) -> int:
     """Return the primary key of a persisted row.
 

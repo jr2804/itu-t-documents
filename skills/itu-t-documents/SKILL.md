@@ -1,6 +1,6 @@
 ---
 name: itu-t-documents
-description: Use when the task asks about ITU-T documents, TIES, the Document Management System, study periods, study groups, working groups, questions under study, meeting lists, or document identifiers such as T25-SG12-C-0192 — and when a command line, a Python script or an MCP agent has to find, search or download the meeting documents of an ITU-T study group. The package itu-t-documents does that through a CLI, a Python API and an MCP server.
+description: Use when the task asks about ITU-T documents, TIES, the Document Management System, study periods, study groups, working groups, questions under study, meeting lists, document identifiers such as T25-SG12-C-0192, or the Recommendations of the ITU-T and the ITU-R such as P.501 or BT.500 — and when a command line, a Python script or an MCP agent has to find, search or download the meeting documents of an ITU-T study group or the editions of a Recommendation. The package itu-t-documents does that through a CLI, a Python API and an MCP server.
 license: MIT
 metadata:
   author: Jan.Reimes
@@ -27,6 +27,8 @@ be asked on the command line, and the Python API is the method behind both.
 | The documents of one question | `itu-t-documents documents --question 5` |
 | One file on disk | `itu-t-documents download T25-SG12-C-0192 --format MSW` |
 | The structure of a study group | `itu-t-documents structure --study-group 12` |
+| The editions of a recommendation | `itu-t-documents recommendation P.501` |
+| One edition of a recommendation | `itu-t-documents download-recommendation P.501` |
 | A question an agent asks | the MCP server: `itu-t-documents mcp` |
 
 The command line and the MCP server are covered in
@@ -91,10 +93,11 @@ in again, report it as a missing membership.
 itu-t-documents mcp                  # speaks MCP over stdio
 ```
 
-The server offers eleven tools: `list_meetings`, `list_questions`,
+The server offers fourteen tools: `list_meetings`, `list_questions`,
 `documents_for_question`, `contributions_by_source`, `search_documents`,
 `top_sources`, `download_document`, `list_periods`, `list_study_groups`,
-`list_structure` and `search_structure`. Each tool is equivalent to a command
+`list_structure`, `search_structure`, `recommendation_packages`,
+`recommendation_component` and `download_recommendation`. Each tool is equivalent to a command
 and to a method of the API — see [references/mcp.md](references/mcp.md) for the
 table and for the differences that are deliberate.
 
@@ -120,5 +123,8 @@ with ItuDocuments() as api:
   exists as MSW only — asking for a PDF of it fails.
 - The study groups, the working groups and the questions change from study
   period to study period. Read them from the catalogue, never hard code them.
+- A recommendation is a series of editions, and an edition carries the
+  errata, amendments and corrigenda that belong to it. `recommendation` lists
+  the editions and their patches, the last one being the edition in force.
 - Everything already seen is answerable without a login: the metadata store and
   the file cache are the sources of truth for cached data.

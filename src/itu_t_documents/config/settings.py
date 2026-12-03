@@ -59,6 +59,8 @@ from itu_t_documents.config.sources import (
     TomlConfigSource,
     resolve_secretspec_manifest,
 )
+from itu_t_documents.models.enums import DocLanguage
+from itu_t_documents.models.publication_enums import PublicationFormat
 
 __all__ = [
     "CONFIG_FILE_NAME",
@@ -128,6 +130,19 @@ class Settings(BaseSettings):
             "A note about the credentials that were found, e.g. that the secretspec provider "
             "resolved a declared secret as an empty value. It is empty when nothing is wrong."
         ),
+    )
+    extract_depth: int = Field(
+        default=1,
+        ge=0,
+        description=("How many levels of archives are unpacked after a download. 0 keeps the archive, 1 unpacks it, 2 unpacks an archive that it holds."),
+    )
+    publication_format: PublicationFormat = Field(
+        default=PublicationFormat.PDF,
+        description="The format of the publications that are downloaded by default.",
+    )
+    publication_language: DocLanguage = Field(
+        default=DocLanguage.ENGLISH,
+        description="The language of the publications that are downloaded by default.",
     )
 
     @property

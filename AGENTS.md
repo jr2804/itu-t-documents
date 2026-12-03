@@ -136,6 +136,13 @@ _Always-injected_ — keep minimal. Everything else → `.agents/` files.
 - The CLI, the API and the MCP server change together: a question one of them
   can answer, the others answer too, in the same change. The counterpart of
   every MCP tool is listed in `src/itu_t_documents/mcp/AGENTS.md`.
+- The recommendations of the ITU-T and the ITU-R are read from the
+  publications application of the ITU. The catalogue is the plan and the
+  bytes are the truth: a download that is an archive of documents is
+  unpacked, and an archive that is the document — a Word file, an EPUB — is
+  not. An edition carries its errata, amendments and corrigenda; the
+  catalogue does not list them in the order of time, and a year may hold
+  several editions of a recommendation.
 - New behaviour needs a test — the coverage gate is 100%.
 - Never commit credentials. The configuration file lives in
   `~/.config/itu-t-documents`, outside the repository. TIES credentials

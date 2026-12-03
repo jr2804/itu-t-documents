@@ -307,6 +307,56 @@ exist the command names it instead of writing an empty file:
 itu-t-documents: T25-SG12-C-0192 is not available as PDF-E
 ```
 
+## The publications
+
+### `recommendation`
+
+Show the editions of a recommendation and the patches that belong to them.
+The editions are listed from the oldest to the newest one; the last is the
+edition in force.
+
+```bash
+itu-t-documents recommendation P.501
+itu-t-documents recommendation R-BT.500 --package -1
+```
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `RECOMMENDATION` | The address of the recommendation, as the only positional argument | required |
+| `--package` | The position of the edition: `0` is the oldest one, `-1` the newest | every edition |
+
+The address is written as the ITU writes it, and the sloppy spellings work
+as well: `p501`, `P.501` and `rec p 501` are the same recommendation. The
+sector is the ITU-T unless the address names another one — `R-BT.500` is a
+recommendation of the ITU-R.
+
+With `--package`, the renditions of that edition are listed as well.
+
+### `download-recommendation`
+
+Download an edition of a recommendation. The default is the edition in
+force, in the PDF, in English.
+
+```bash
+itu-t-documents download-recommendation P.501
+itu-t-documents download-recommendation P.501 --format EPUB --language F
+itu-t-documents download-recommendation P.501 --package 1 --with-patches
+```
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `RECOMMENDATION` | The address of the recommendation, as the only positional argument | required |
+| `--package` | The position of the edition: `0` is the oldest one, `-1` the newest | the edition in force |
+| `--format` | `PDF`, `EPUB`, `WORD`, `ZIP` | the format of the configuration, `PDF` |
+| `--language` | `E`, `F`, `S`, `A`, `C`, `R` | the language of the configuration, `E` |
+| `--with-patches` | The patches of the edition are downloaded as well | off |
+| `--output-file`, `-o` | A path to write to | the cache |
+
+A publication that the ITU publishes as an archive of documents is
+unpacked, and the files it holds are listed. The
+[guide to the publications](publications.md) describes the editions, the
+patches and the archives.
+
 ## The accounts and the server
 
 ### `auth`

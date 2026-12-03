@@ -79,6 +79,8 @@ lists the files and shows how they fit together.
   models, the catalogue, the metadata store, the file cache and the errors.
 - [The MCP server](mcp.md) — the tools for an AI agent and the questions they
   answer.
+- [The publications](publications.md) — the recommendations of the ITU-T and
+  the ITU-R, their editions and the patches that belong to them.
 - [How it works](how-it-works.md) — the parts of the package and the way they
   work together.
 - [The catalogue of the ITU-T](catalogue.md) — the study periods, the study
@@ -91,6 +93,9 @@ lists the files and shows how they fit together.
 - [The ITU-T Document Management System](reference/itu-dms.md) — the URL
   layout, the numbering scheme and the authentication chain of the ITU-T, as
   they were reverse engineered from the live pages.
+- [The publications of the ITU](reference/publications.md) — the URL layout of
+  the catalogue of the recommendations and the renditions it names, as they
+  were measured.
 
 ### Development
 

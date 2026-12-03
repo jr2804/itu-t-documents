@@ -14,14 +14,18 @@ database of an older release up to the schema of the code live in
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlmodel import Session, SQLModel, select
 
 from itu_t_documents.config.settings import Settings
 from itu_t_documents.models.metadata import DocumentMetadata
+from itu_t_documents.models.publications import Component, Rendition
 from itu_t_documents.models.questions import Question
 from itu_t_documents.storage.documents import write_detail, write_document
 from itu_t_documents.storage.migrations import migrate
+from itu_t_documents.storage.publications import PublicationRecord, find_publications, write_publication
 from itu_t_documents.storage.questions import write_question
 from itu_t_documents.storage.tables import DocumentRow
 
@@ -53,6 +57,31 @@ class MetadataStore:
     def session(self) -> Session:
         """Return a new database session."""
         return Session(self.engine)
+
+    def store_publication(self, component: Component, rendition: Rendition, path: Path, size: int) -> None:
+        """Store a downloaded publication of the ITU.
+
+        Args:
+            component: The component the rendition belongs to.
+            rendition: The rendition that was downloaded.
+            path: The path of the downloaded file.
+            size: The size of the file in bytes.
+        """
+        with self.session() as session:
+            write_publication(session, component, rendition, path, size)
+
+    def find_publications(self, recommendation_id: str | None = None, series: str | None = None) -> list[PublicationRecord]:
+        """Return the publications of the ITU that were downloaded.
+
+        Args:
+            recommendation_id: The id of a recommendation, e.g. ``T-REC-P.501``.
+            series: The series of a recommendation, e.g. ``P``.
+
+        Returns:
+            The records, the newest first.
+        """
+        with self.session() as session:
+            return find_publications(session, recommendation_id=recommendation_id, series=series)
 
     def close(self) -> None:
         """Release the database connections held by the store."""

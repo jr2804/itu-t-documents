@@ -156,11 +156,6 @@ def test_the_recommendations_of_another_series_are_not_read() -> None:
     assert parse_series(fixture("publication_series_l.html"), Sector.T, "Q") == []
 
 
-def fixture(name: str) -> str:
-    """Return the recorded page of the ITU."""
-    return (FIXTURES / name).read_text(encoding="utf-8")
-
-
 def test_a_component_with_a_broken_date_is_read() -> None:
     """A page with a date that cannot be read yields no date."""
     page = """<html><body>
@@ -179,3 +174,17 @@ def test_a_component_with_a_broken_date_is_read() -> None:
     assert len(component.renditions) == 1
     assert component.renditions[0].size == 100
     assert component.renditions[0].posted_on is None
+
+
+def test_the_summary_of_a_component_is_read() -> None:
+    """The summary of a patch is read from the page."""
+    component = parse_component(fixture("publication_component_p501_amd1_2012.html"), ComponentId.parse("T-REC-P.501-201207-S!Amd1"))
+
+    assert component.label == "P.501 (2012) Amendment 1 (07/12)"
+    assert component.summary.startswith("This Amendment was never published")
+    assert component.renditions == []
+
+
+def fixture(name: str) -> str:
+    """Return the recorded page of the ITU."""
+    return (FIXTURES / name).read_text(encoding="utf-8")

@@ -28,7 +28,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Skills install task    | `.config/mise/conf.d/skills.toml`                               | `[tasks.add-skills]`, skill list                |
 | Release tasks          | `.config/mise/conf.d/release.toml`                              | `[tasks.version]`, `[tasks.build]`, `[tasks.release]` |
 | Documentation build     | `.config/mise/conf.d/docs.toml`                                 | `[tasks.docs]`, the builder and its plugins     |
-| The documentation site  | `docs/`                                                         | `index.md`, `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`, `catalogue.md` |
+| The documentation site  | `docs/`                                                         | `index.md`, `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`, `publications.md`, `catalogue.md` |
 | The agent skill         | `skills/itu-t-documents/`                                       | `SKILL.md`, `references/` — how to use the package |
 | The site navigation     | `zensical.toml`                                                 | `[project] nav`                                 |
 | CI and release         | `.github/workflows/`                                            | `ci.yml`, `release.yml`                         |
@@ -36,6 +36,8 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Release changelog      | `.github/scripts/release_notes.py`                              | `release_notes.py`                              |
 | Release versioning    | `.github/scripts/calver.py`                                    | `next_version`, `published_version`            |
 | Domain model           | `src/itu_t_documents/models/`                               | `documents.py`, `questions.py`, `catalogue.py`, `metadata.py`, `study_periods.py`, `enums.py` |
+| The publications       | `src/itu_t_documents/models/publication_*.py`              | `publication_ids.py`, `publications.py`, `publication_packages.py`, `publication_enums.py` |
+| The catalogue of the publications | `src/itu_t_documents/scraping/publications.py`   | `parse_series_index`, `parse_series`, `parse_components`, `parse_component` |
 | Page parsers           | `src/itu_t_documents/scraping/`                             | `listing.py`, `listing_rows.py`, `listing_navigation.py`, `meeting_page.py`, `detail.py`, `meetings.py`, `questions.py`, `catalogue.py`, `pages.py` |
 | The catalogue          | `src/itu_t_documents/catalogue.py`                          | `ItuCatalogue`; `catalogue_search.py` (`CatalogueEntry`) |
 | The errors             | `src/itu_t_documents/errors.py`                             | `ItuError`, `AccessDeniedError`, `InvalidDocumentError`, `ScrapingError`, `UnknownEntityError` |
@@ -46,8 +48,9 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Metadata store         | `src/itu_t_documents/storage/`                             | `database.py` (`MetadataStore`), `tables.py`, `queries.py`, `documents.py`, `questions.py`, `files.py`, `migrations.py` |
 | Document file cache    | `src/itu_t_documents/storage/files.py`                      | `FileCache`                                    |
 | URL builders           | `src/itu_t_documents/urls.py`                               | `listing_url`, `detail_url`, `questions_url`    |
-| High level API         | `src/itu_t_documents/api.py`                                | `ItuDocuments`, `SyncReport`; `api_sync.py`, `api_queries.py` |
-| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost` — the protocols of the mixins |
+| High level API         | `src/itu_t_documents/api.py`                                | `ItuDocuments`, `SyncReport`; `api_sync.py`, `api_queries.py`, `api_publications.py` |
+| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost`, `PublicationHost` — the protocols of the mixins |
+| The archives          | `src/itu_t_documents/archives.py`                          | `extract_archive`, `is_archive`, `is_document_archive` |
 | MCP server             | `src/itu_t_documents/mcp/`                                  | `server.py` (`mcp`, the list of the tools), one module per group of tools |
 | Recorded ITU-T pages   | `tests/fixtures/`                                               | `*.html`, the input of the parser tests        |
 | Cache directory        | `~/.cache/itu-t-documents/`                                 | `metadata.db`, `http-cache.sqlite`, `files/`   |

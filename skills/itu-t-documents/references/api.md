@@ -93,6 +93,32 @@ with ItuDocuments() as api:
 `HTM`). `DocLanguage` is `ENGLISH` (`E`), `FRENCH` (`F`), `SPANISH` (`S`),
 `ARABIC` (`A`), `CHINESE` (`C`), `RUSSIAN` (`R`).
 
+## The publications
+
+The recommendations of the ITU-T and the ITU-R, their editions and the
+errata, amendments and corrigenda that belong to them:
+
+| Method | What it does |
+| ------ | ------------ |
+| `publication_series(sector=Sector.T)` | The series of a sector. |
+| `publication_recommendations(sector=Sector.T, letter="P")` | The recommendations of a series. |
+| `recommendation_packages(address)` | The packages of the editions of a recommendation. |
+| `recommendation_package(address, index=-1)` | One package of the editions. |
+| `recommendation_component(address)` | One component of a recommendation, with its renditions. |
+| `download_publication(address, package=None, file_format=None, language=None, output_file=None, with_patches=False)` | Downloads an edition of a recommendation. |
+
+```python
+with ItuDocuments() as api:
+    packages = api.recommendation_packages("P.501")
+    packages[-1].base.title        # the edition in force
+    path = api.download_publication("P.501")
+```
+
+The address is written as the ITU writes it, and the sloppy spellings work
+as well: `p501`, `P.501` and `rec p 501` are the same recommendation. The
+sector is the ITU-T unless the address names another one — `R-BT.500` is a
+recommendation of the ITU-R.
+
 ## The catalogue
 
 ```python

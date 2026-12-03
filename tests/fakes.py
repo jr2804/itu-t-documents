@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import re
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -29,6 +31,28 @@ DENIED_PAGE = b"<html><body><h2>401 - Unauthorized: Access is denied due to inva
 
 #: The page the access policy answers with when the session is not effective.
 POLICY_PAGE = b"<!DOCTYPE html><html><body>Access policy evaluation is already in progress</body></html>"
+
+#: The bytes a fake download of a publication returns.
+PUBLICATION_BYTES = b"%PDF-1.4 publication-bytes"
+
+#: The pages of the catalogue of the publications, by the parent they hold.
+PUBLICATION_PAGES: dict[str, str] = {
+    "T-REC": "publication_index_tut.html",
+    "T-REC-L": "publication_series_l.html",
+    "T-REC-P.501": "publication_recommendation_p501.html",
+    "T-REC-P.501-202607-I": "publication_component_p501.html",
+    "T-REC-P.1100": "publication_recommendation_p1100.html",
+    "T-REC-P.1100-201901-S": "publication_component_p1100.html",
+    "T-REC-P.1100-202510-I": "publication_component_p1100_2025.html",
+    "T-REC-P.501-201201-S": "publication_component_p501_2012.html",
+    "T-REC-P.501-201207-S!Amd1": "publication_component_p501_amd1_2012.html",
+    "T-REC-P.501-199608-S": "publication_component_p501_1996.html",
+    "T-REC-P.501-200005-S": "publication_component_p501_2000.html",
+    "T-REC-P.501-200109-S!Err1": "publication_component_p501_err1.html",
+    "T-REC-P.501-200405-S!Amd1": "publication_component_p501_amd1.html",
+    "R-REC-BT.500": "publication_recommendation_bt500.html",
+    "R-REC-BT.500-10-200003-S": "publication_component_bt500.html",
+}
 
 
 class FakeClient(ItuClient):
@@ -69,6 +93,8 @@ class FakeClient(ItuClient):
         if url.endswith("/md/T25-SG12/en"):
             return self._read("meeting_index.html")
         parent = url.rsplit("parent=", maxsplit=1)[-1].split("&", maxsplit=1)[0]
+        if parent in PUBLICATION_PAGES:
+            return self._read(PUBLICATION_PAGES[parent])
         if parent == "T25-SG12-R":
             # The listing of the reports is recorded with a page size of ten,
             # so its fourteen documents span two pages.
@@ -91,6 +117,11 @@ class FakeClient(ItuClient):
             return self._listing("listing_temporary_documents.html")
         return self._read("detail_temporary_document.html")
 
+    def get_file(self, url: str) -> httpx.Response:
+        """Return the bytes of a publication."""
+        self.requested.append(url)
+        return self._publication_response(url, httpx.Request("GET", url))
+
     def authenticate(self, target: str | None = None) -> httpx.Client:
         """Return the authenticated session.
 
@@ -108,12 +139,28 @@ class FakeClient(ItuClient):
         """Close the fake client."""
         self.session.close()
 
+    def _publication_response(self, url: str, request: httpx.Request) -> httpx.Response:
+        """Return the bytes of a publication of the catalogue."""
+        if self.denied:
+            return httpx.Response(401, content=DENIED_PAGE, headers={"content-type": "text/html"}, request=request)
+        if self.missing:
+            return httpx.Response(404, content=b"not found", request=request)
+        if self.policy_page:
+            return httpx.Response(200, content=POLICY_PAGE, headers={"content-type": "text/html"}, request=request)
+        if "!!ZIP-" in url or "!!SOFT-" in url:
+            return httpx.Response(200, content=publication_archive(), request=request)
+        if "!!MSW-" in url or "!MSW-" in url:
+            return httpx.Response(200, content=word_document(), request=request)
+        return httpx.Response(200, content=PUBLICATION_BYTES, request=request)
+
     def _document_handler(self) -> Callable[[httpx.Request], httpx.Response]:
         """Return a handler that records the requested URLs."""
 
         def handler(request: httpx.Request) -> httpx.Response:
             """Return the bytes of a document."""
             self.requested.append(str(request.url))
+            if "dologin" in str(request.url) or "dms_pubrec" in str(request.url):
+                return self._publication_response(str(request.url), request)
             if self.denied:
                 return httpx.Response(401, content=DENIED_PAGE, headers={"content-type": "text/html"})
             if self.missing:
@@ -158,6 +205,24 @@ class FakeClient(ItuClient):
         page = self._read(name)
         count = page.count('name="chkFile"') if reported_count is None else reported_count
         return re.sub(r"(Results:<strong>)\d+(</strong>)", rf"\g<1>{count}\g<2>", page)
+
+
+def publication_archive() -> bytes:
+    """Return an archive that holds a document and an attachment."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("ITU-T_P_1100.pdf", PUBLICATION_BYTES)
+        archive.writestr("ITU-T_P_1100.docx", b"PK\x03\x04 word-bytes")
+    return buffer.getvalue()
+
+
+def word_document() -> bytes:
+    """Return a Word document, which is an archive itself."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("[Content_Types].xml", b"<Types/>")
+        archive.writestr("word/document.xml", b"<document/>")
+    return buffer.getvalue()
 
 
 def _format_of(url: str) -> DocFormat:

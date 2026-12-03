@@ -51,6 +51,9 @@ that runs in your shell finds them on its own.
 | `list_study_groups` | `study_period` | *"Which study groups does the ITU-T have?"* |
 | `list_structure` | `study_group`, `study_period` | *"Which working groups does SG13 have?"* |
 | `search_structure` | `text`*, `study_period` | *"Which working group deals with speech?"* |
+| `recommendation_packages` | `address`* | *"Which editions of P.501 are there, and what was amended?"* |
+| `recommendation_component` | `address`* | *"In which formats is P.501 published?"* |
+| `download_recommendation` | `address`*, `package`, `file_format`, `language`, `with_patches` | *"Download the English PDF of the current P.501"* |
 
 A parameter marked with an asterisk is required. Every tool that takes them
 defaults to study group `12` and the current study period; `search_documents`
@@ -112,6 +115,18 @@ the store.
 The tool counts the last three stored meetings of the study group — after
 synchronising the group when the store is empty — and answers with the most
 prolific sources.
+
+## The publications
+
+The recommendations of the ITU-T and the ITU-R are read as well. They are
+addressed as the ITU writes them — `P.501`, `R-BT.500` — and the sloppy
+spellings work as well. The editions of a recommendation are returned as
+*packages*: an edition and the patches — the errata, the amendments and the
+corrigenda — that belong to it. The last package holds the edition in
+force.
+
+The guide to the publications describes the editions, the patches and the
+archives the ITU publishes a recommendation in.
 
 ## The catalogue tools
 

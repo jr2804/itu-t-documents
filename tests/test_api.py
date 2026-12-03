@@ -251,6 +251,9 @@ def test_a_listing_page_without_new_documents_ends_the_reading(api: ItuDocuments
         def get_text(self, url: str) -> str:
             return page
 
+        def get_file(self, url: str) -> httpx.Response:
+            return httpx.Response(200, content=b"%PDF-1.4")
+
         def authenticate(self, target: str | None = None) -> httpx.Client:
             return cast(httpx.Client, self)
 

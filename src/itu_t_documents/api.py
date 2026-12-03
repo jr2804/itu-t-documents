@@ -14,15 +14,18 @@ one responsibility each, and their functions document the arguments:
 :mod:`itu_t_documents.storage.queries` asks the metadata store. A method of
 :class:`ItuDocuments` passes its arguments on to them unchanged.
 
-The synchronisation methods live in :mod:`itu_t_documents.api_sync` and the
-stored-document queries in :mod:`itu_t_documents.api_queries`; both are mixed
-into :class:`ItuDocuments`, so the public class keeps its methods.
+The synchronisation methods live in :mod:`itu_t_documents.api_sync`, the
+stored-document queries in :mod:`itu_t_documents.api_queries` and the
+operations on the publications of the ITU in
+:mod:`itu_t_documents.api_publications`; all three are mixed into
+:class:`ItuDocuments`, so the public class keeps its methods.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from itu_t_documents.api_publications import PublicationOperations
 from itu_t_documents.api_queries import QueryOperations
 from itu_t_documents.api_sync import SyncOperations, SyncReport
 from itu_t_documents.catalogue import ItuCatalogue
@@ -42,7 +45,7 @@ from itu_t_documents.storage.files import FileCache
 __all__ = ["ItuDocuments", "SyncReport"]
 
 
-class ItuDocuments(SyncOperations, QueryOperations):
+class ItuDocuments(SyncOperations, QueryOperations, PublicationOperations):
     """High level access to the documents of ITU-T study group meetings."""
 
     def __init__(

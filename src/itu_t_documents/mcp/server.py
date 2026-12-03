@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastmcp import FastMCP
 
-from itu_t_documents.mcp import catalogue, documents, download, meetings, sources
+from itu_t_documents.mcp import catalogue, documents, download, meetings, publications, sources
 
 #: Instructions shown to the MCP client.
 INSTRUCTIONS = """\
@@ -15,6 +15,12 @@ and number. The metadata of every meeting that was visited is kept in a local
 SQLite database. A question about a study group or meeting that is already
 stored is answered without contacting www.itu.int; only missing data is
 synchronised first. Downloading a document needs TIES credentials.
+
+The recommendations of the ITU-T and the ITU-R are read as well: they are
+addressed as the ITU writes them (P.501, R-BT.500), their editions and the
+patches that belong to them are listed, and the edition in force is
+downloaded in the PDF in English unless another format or language is asked
+for.
 """
 
 #: The MCP server instance.
@@ -34,6 +40,9 @@ mcp.tool(catalogue.list_periods)
 mcp.tool(catalogue.list_study_groups)
 mcp.tool(catalogue.list_structure)
 mcp.tool(catalogue.search_structure)
+mcp.tool(publications.recommendation_packages)
+mcp.tool(publications.recommendation_component)
+mcp.tool(publications.download_recommendation)
 
 
 def main() -> None:

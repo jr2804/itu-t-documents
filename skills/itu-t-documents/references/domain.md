@@ -118,6 +118,29 @@ exists as MSW only, and asking for a PDF of it fails with a message that the
 document is not available in that format and language. A revision may exist in
 more languages than the original.
 
+## The recommendations
+
+A recommendation is addressed by its sector, its series and its number:
+`T-REC-P.501` for the ITU-T, `R-REC-BT.500` for the ITU-R. The sloppy
+spellings work as well, and the sector is the ITU-T unless the address
+names another one.
+
+| Concept | What it is |
+| ------- | ---------- |
+| Edition | The recommendation as it was approved, e.g. `P.501 (07/26)`. |
+| Package | An edition and the patches that belong to it. |
+| Patch | An erratum, an amendment or a corrigendum of an edition. |
+| In force | The edition that was approved last and was not superseded. |
+
+The editions are ordered by their approval; the position of an edition is
+its number in that list, `0` being the oldest and `-1` the newest — the one
+in force. The catalogue of the ITU does not list them in that order, and a
+year may hold several editions of a recommendation.
+
+A publication that the ITU publishes as an archive of documents — the
+recommendation that comes with an electronic attachment — is unpacked, and
+the files it holds are the documents.
+
 ## The visibility
 
 | Value | Meaning |

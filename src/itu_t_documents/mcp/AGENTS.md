@@ -1,6 +1,6 @@
 # ITU-T Documents — MCP Server
 
-The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as eleven tools.
+The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as fourteen tools.
 
 ## Purpose
 
@@ -33,6 +33,9 @@ The three interfaces are one package. Whoever can ask the MCP server something c
 | `list_study_groups` | `ItuCatalogue.study_groups()` | `study-groups` |
 | `list_structure` | `ItuCatalogue.structure()` | `structure` |
 | `search_structure` | `ItuCatalogue.search()` | `search` |
+| `recommendation_packages` | `ItuDocuments.recommendation_packages()` | `recommendation` |
+| `recommendation_component` | `ItuDocuments.recommendation_component()` | `recommendation --package` |
+| `download_recommendation` | `ItuDocuments.download_publication()` | `download-recommendation` |
 
 The table is binding. `tests/test_mcp_server.py` reads it and fails when a tool has no row, when the API method of a row does not exist or when the CLI command of a row is not registered.
 
@@ -43,6 +46,7 @@ The differences below are deliberate. Any other difference between a tool and it
 - **`top_sources`** counts the `last_meetings` most recent stored meetings. The command takes the same option; the API method accepts either their codes or `last_meetings`.
 - **`download_document`** takes `document_id`, `file_format`, `language` and `output_path`. The options of the command are `--document`, `--format`, `--language` and `--output-file`.
 - **Errors.** A tool does not catch what the API raises: the server reports a failed call to the client. The command line turns every domain failure into one line on standard error and exit code 1.
+- **The publications.** `recommendation_packages`, `recommendation_component` and `download_recommendation` read the recommendations of the ITU-T and the ITU-R, their supplements and the patches that belong to an edition. The command line takes the same options: `--package` for the position of the edition, `--format` and `--language` for the rendition, and `--with-patches` for the patches of the edition.
 - **Commands without a tool.** `auth`, `mcp`, `default` and `sync` exist on the command line only. They start, configure or feed the package; they do not ask it a question.
 
 ### The tool contract

@@ -29,6 +29,9 @@ _TOML_SECTION_MAP: dict[str, dict[str, str]] = {
         "user_agent": "user_agent",
         "verify_tls": "verify_tls",
         "secretspec_manifest": "secretspec_manifest",
+        "extract_depth": "extract_depth",
+        "publication_format": "publication_format",
+        "publication_language": "publication_language",
     },
 }
 

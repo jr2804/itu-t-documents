@@ -27,6 +27,8 @@ argument (`ITU_T_DOCUMENTS_STUDY_GROUP`, `ITU_T_DOCUMENTS_STUDY_PERIOD`,
 | `sync` | Fetches the documents of a meeting into the local database. |
 | `documents` | Searches the documents in the local database. |
 | `download` | Downloads one document. |
+| `recommendation` | Shows the editions of a recommendation and the patches that belong to them. |
+| `download-recommendation` | Downloads one edition of a recommendation. |
 | `auth` | Checks whether the TIES credentials are configured and usable. |
 | `mcp` | Runs the MCP server over stdio. |
 | `--version` | The version of the package. |

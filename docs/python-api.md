@@ -143,6 +143,34 @@ language, `AuthenticationError` when there are no usable credentials,
 `InvalidDocumentError` when the DMS answers with something else than the
 document — the page of its access policy, most likely.
 
+### The publications
+
+The recommendations of the ITU-T and the ITU-R, their editions and the
+patches that belong to them:
+
+```python
+publication_series(sector: Sector = Sector.T) -> list[Series]
+publication_recommendations(sector: Sector = Sector.T, letter: str = "P") -> list[RecommendationSummary]
+recommendation_packages(address: str) -> list[EditionPackage]
+recommendation_package(address: str, index: int = -1) -> EditionPackage
+recommendation_component(address: str) -> Component
+download_publication(address: str, *, package=None, file_format=None, language=None, output_file=None, with_patches=False) -> list[Path]
+```
+
+```python
+with ItuDocuments() as api:
+    packages = api.recommendation_packages("P.501")
+    packages[-1].base.title        # the edition in force
+    packages[1].patches            # the erratum and the amendment of 2000
+
+    path = api.download_publication("P.501")
+```
+
+The address is written as the ITU writes it, and the sloppy spellings work
+as well: `p501`, `P.501` and `rec p 501` are the same recommendation, and
+the sector is the ITU-T unless the address names another one. The guide to
+the publications describes the editions, the patches and the archives.
+
 ### The catalogue
 
 ```python
