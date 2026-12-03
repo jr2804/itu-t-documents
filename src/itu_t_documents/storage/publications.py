@@ -64,15 +64,17 @@ def write_publication(
         The stored row.
     """
     identifier = str(component.id)
+    recommendation = component.id.recommendation
     row = session.exec(select(PublicationFileRow).where(PublicationFileRow.component_id == identifier)).first()
     if row is None:
-        row = PublicationFileRow(component_id=identifier)
-    recommendation = component.id.recommendation
-    row.recommendation_id = str(recommendation)
-    row.series = recommendation.series
-    row.number = recommendation.number
-    row.format_code = rendition.format.value
-    row.language_code = rendition.language.value
+        row = PublicationFileRow(
+            component_id=identifier,
+            recommendation_id=str(recommendation),
+            series=recommendation.series,
+            number=recommendation.number,
+            format_code=rendition.format.value,
+            language_code=rendition.language.value,
+        )
     row.status = component.status.value
     row.title = component.title
     row.approved = component.approved_on
@@ -97,14 +99,14 @@ def find_publications(
         series: The series of a recommendation, e.g. ``P``.
 
     Returns:
-        The records, the newest first.
+        The records, in the order they were downloaded.
     """
     statement = select(PublicationFileRow)
     if recommendation_id is not None:
         statement = statement.where(PublicationFileRow.recommendation_id == recommendation_id)
     if series is not None:
         statement = statement.where(PublicationFileRow.series == series)
-    rows = session.exec(statement.order_by(PublicationFileRow.id.desc())).all()
+    rows = session.exec(statement.order_by("id")).all()
     return [
         PublicationRecord(
             component_id=row.component_id,
