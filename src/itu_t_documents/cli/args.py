@@ -145,6 +145,14 @@ OutputFile = Annotated[
     ),
 ]
 
+Revision = Annotated[
+    int | None,
+    Parameter(
+        name="--revision",
+        help="Version of the document: 0 is the original, 1 the first revision. Defaults to the latest version.",
+    ),
+]
+
 SearchText = Annotated[
     str,
     Parameter(

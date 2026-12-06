@@ -269,13 +269,61 @@ def test_a_listing_page_without_new_documents_ends_the_reading(api: ItuDocuments
 
 
 def test_download_a_revised_document(api: ItuDocuments) -> None:
-    """The original of a revised document is downloaded."""
+    """The latest version of a revised document is downloaded by default."""
     ref = DocumentRef.parse("T25-SG02-C-0001")
 
     path = api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH)
 
+    assert path.name == "MSW-E-R1.docx"
+    assert path.read_bytes() == DOCUMENT_BYTES
+
+
+def test_download_the_original_version_of_a_revised_document(api: ItuDocuments) -> None:
+    """The original version is downloaded when it is asked for."""
+    ref = DocumentRef.parse("T25-SG02-C-0001")
+
+    path = api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=0)
+
     assert path.name == "MSW-E.docx"
     assert path.read_bytes() == DOCUMENT_BYTES
+
+
+def test_download_a_specific_revision_of_a_document(api: ItuDocuments) -> None:
+    """A revision is downloaded when it is asked for."""
+    ref = DocumentRef.parse("T25-SG02-C-0001")
+
+    path = api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=1)
+
+    assert path.name == "MSW-E-R1.docx"
+    assert path.read_bytes() == DOCUMENT_BYTES
+
+
+def test_download_a_specific_revision_uses_the_cache(api: ItuDocuments, fake_client: FakeClient) -> None:
+    """A cached revision is returned without reading the detail page."""
+    ref = DocumentRef.parse("T25-SG02-C-0001")
+    api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=1)
+    requested = len(fake_client.requested)
+
+    path = api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=1)
+
+    assert path.name == "MSW-E-R1.docx"
+    assert len(fake_client.requested) == requested
+
+
+def test_download_an_unavailable_original_version(api: ItuDocuments) -> None:
+    """A version that the document does not have is reported."""
+    ref = DocumentRef.parse("T25-SG02-C-0002")
+
+    with pytest.raises(FileNotFoundError, match="not available as MSW-E in the original version"):
+        api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=0)
+
+
+def test_download_an_unavailable_revision(api: ItuDocuments) -> None:
+    """A revision that the document does not have is reported."""
+    ref = DocumentRef.parse("T25-SG02-C-0001")
+
+    with pytest.raises(FileNotFoundError, match="not available as MSW-E in revision 9"):
+        api.download(ref, DocFormat.WORD, DocLanguage.ENGLISH, revision=9)
 
 
 def test_download_writes_the_fresh_rendition_to_an_output_file(api: ItuDocuments, tmp_path: Path) -> None:

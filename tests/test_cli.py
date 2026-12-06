@@ -196,7 +196,7 @@ class RefusingApi:
         """Keep the error that the download raises."""
         self.error = error
 
-    def download(self, ref, file_format, language, output_file=None) -> Path:
+    def download(self, ref, file_format, language, output_file=None, revision=None) -> Path:
         """Refuse the download."""
         raise self.error
 
@@ -356,8 +356,8 @@ def test_an_enum_option_converts_the_dms_value(monkeypatch: pytest.MonkeyPatch, 
     calls: list[tuple] = []
 
     class ReturningApi:
-        def download(self, ref, file_format, language, output_file=None) -> Path:
-            calls.append((ref.document_id, file_format, language))
+        def download(self, ref, file_format, language, output_file=None, revision=None) -> Path:
+            calls.append((ref.document_id, file_format, language, revision))
             path = tmp_path / "contribution.docx"
             path.write_bytes(b"document")
             return path
@@ -374,7 +374,7 @@ def test_an_enum_option_converts_the_dms_value(monkeypatch: pytest.MonkeyPatch, 
         cli_app(["download", "T25-SG12-C-0192", "--format", "MSW"])
 
     assert stopped.value.code == 0
-    assert calls == [("T25-SG12-C-0192", DocFormat.WORD, DocLanguage.ENGLISH)]
+    assert calls == [("T25-SG12-C-0192", DocFormat.WORD, DocLanguage.ENGLISH, None)]
 
 
 def test_the_cli_reports_an_unreachable_site(capsys: pytest.CaptureFixture[str]) -> None:
@@ -669,7 +669,7 @@ def test_cli_download_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, c
     class FakeApi:
         """A stand-in for the API."""
 
-        def download(self, ref, file_format, language, output_file=None) -> Path:
+        def download(self, ref, file_format, language, output_file=None, revision=None) -> Path:
             """Return the path of the downloaded document."""
             path = tmp_path / "document.pdf"
             path.write_bytes(b"content")
@@ -689,6 +689,62 @@ def test_cli_download_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, c
     commands.download("T25-SG12-C-0192", file_format=DocFormat.PDF, language=DocLanguage.ENGLISH)
 
     assert "7 bytes" in capsys.readouterr().out
+
+
+def test_cli_download_command_with_revision(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The download command passes the requested version on."""
+    calls: list[tuple] = []
+
+    class FakeApi:
+        """A stand-in for the API."""
+
+        def download(self, ref, file_format, language, output_file=None, revision=None) -> Path:
+            """Return the path of the downloaded document."""
+            calls.append((ref.document_id, file_format, language, revision))
+            path = tmp_path / "contribution.docx"
+            path.write_bytes(b"document")
+            return path
+
+        def __enter__(self) -> FakeApi:
+            return self
+
+        def __exit__(self, *exc_info: object) -> None:
+            return None
+
+        def close(self) -> None:
+            """Close the fake API."""
+
+    monkeypatch.setattr(commands, "ItuDocuments", lambda *args, **kwargs: FakeApi())
+
+    commands.download("T25-SG02-C-0001", file_format=DocFormat.WORD, language=DocLanguage.ENGLISH, revision=1)
+
+    assert calls == [("T25-SG02-C-0001", DocFormat.WORD, DocLanguage.ENGLISH, 1)]
+
+
+def test_cli_download_command_accepts_revision_option(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The download command reads the requested version from the command line."""
+    calls: list[tuple] = []
+
+    class ReturningApi:
+        def download(self, ref, file_format, language, output_file=None, revision=None) -> Path:
+            calls.append((ref.document_id, file_format, language, revision))
+            path = tmp_path / "contribution.docx"
+            path.write_bytes(b"document")
+            return path
+
+        def __enter__(self) -> ReturningApi:
+            return self
+
+        def __exit__(self, *exc_info: object) -> None:
+            return None
+
+    monkeypatch.setattr(commands, "ItuDocuments", lambda *args, **kwargs: ReturningApi())
+
+    with pytest.raises(SystemExit) as stopped:
+        cli_app(["download", "T25-SG12-C-0192", "--format", "MSW", "--revision", "0"])
+
+    assert stopped.value.code == 0
+    assert calls == [("T25-SG12-C-0192", DocFormat.WORD, DocLanguage.ENGLISH, 0)]
 
 
 def test_recommendation_command(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:

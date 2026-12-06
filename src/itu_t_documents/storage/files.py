@@ -61,10 +61,49 @@ class FileCache:
         name = f"{file_format.value}-{language.value}{suffix}.{extension or default_extension(file_format)}"
         return self.root_dir / ref.document_id / name
 
-    def find(self, ref: DocumentRef, file_format: DocFormat, language: DocLanguage) -> Path | None:
-        """Return the cached rendition of a document, if there is one.
+    def find(
+        self,
+        ref: DocumentRef,
+        file_format: DocFormat,
+        language: DocLanguage,
+        revision: int | None = None,
+    ) -> Path | None:
+        """Return the cached rendition of a version of a document, if there is one.
 
-        The original document is preferred over a revision of it.
+        A version is the original or one of its revisions; the original is
+        the version without a revision number.
+
+        Args:
+            ref: The identity of the document.
+            file_format: The format of the rendition.
+            language: The language of the rendition.
+            revision: The revision of the rendition. ``None`` is the original.
+
+        Returns:
+            The path of the cached rendition, or ``None`` when nothing is
+            cached for it.
+        """
+        document_dir = self.root_dir / ref.document_id
+        if not document_dir.is_dir():
+            return None
+        base = f"{file_format.value}-{language.value}"
+        if revision is None:
+            matches = [path for path in document_dir.glob(f"{base}.*") if _REVISION_RE.search(path.name) is None]
+        else:
+            matches = list(document_dir.glob(f"{base}-R{revision}.*"))
+        matches = sorted(matches)
+        return matches[0] if matches else None
+
+    def find_latest(
+        self,
+        ref: DocumentRef,
+        file_format: DocFormat,
+        language: DocLanguage,
+    ) -> Path | None:
+        """Return the latest cached rendition of a document, if there is one.
+
+        The rendition with the highest revision number is the latest one.
+        The original comes before any revision.
 
         Args:
             ref: The identity of the document.
@@ -82,20 +121,27 @@ class FileCache:
         matches = [*document_dir.glob(f"{base}.*"), *document_dir.glob(f"{base}-R*.*")]
         if not matches:
             return None
-        return sorted(matches, key=_revision_rank)[0]
+        return max(matches, key=_revision_rank)
 
-    def has(self, ref: DocumentRef, file_format: DocFormat, language: DocLanguage) -> bool:
+    def has(
+        self,
+        ref: DocumentRef,
+        file_format: DocFormat,
+        language: DocLanguage,
+        revision: int | None = None,
+    ) -> bool:
         """Whether a rendition is already cached.
 
         Args:
             ref: The identity of the document.
             file_format: The format of the rendition.
             language: The language of the rendition.
+            revision: The revision of the rendition. ``None`` is the original.
 
         Returns:
             ``True`` when the cached file exists.
         """
-        return self.find(ref, file_format, language) is not None
+        return self.find(ref, file_format, language, revision) is not None
 
     def store(
         self,
@@ -125,25 +171,32 @@ class FileCache:
         path_file.write_bytes(content)
         return path_file
 
-    def load(self, ref: DocumentRef, file_format: DocFormat, language: DocLanguage) -> bytes | None:
+    def load(
+        self,
+        ref: DocumentRef,
+        file_format: DocFormat,
+        language: DocLanguage,
+        revision: int | None = None,
+    ) -> bytes | None:
         """Read a rendition from the cache.
 
         Args:
             ref: The identity of the document.
             file_format: The format of the rendition.
             language: The language of the rendition.
+            revision: The revision of the rendition. ``None`` is the original.
 
         Returns:
             The bytes of the document, or ``None`` when it is not cached.
         """
-        path_file = self.find(ref, file_format, language)
+        path_file = self.find(ref, file_format, language, revision)
         if path_file is None:
             return None
         return path_file.read_bytes()
 
 
 def _revision_rank(path_file: Path) -> tuple[int, int]:
-    """Rank a cached rendition so that the original comes before a revision."""
+    """Rank a cached rendition by version so that the latest comes last."""
     match = _REVISION_RE.search(path_file.name)
     if match is None:
         return (0, 0)

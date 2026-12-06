@@ -78,9 +78,16 @@ class FakeApi:
         self.questions: list[Question] = []
         self.documents: list[DocumentRecord] = []
 
-    def download(self, ref: DocumentRef, file_format: DocFormat, language: DocLanguage, output_file: Path | None = None) -> Path:
+    def download(
+        self,
+        ref: DocumentRef,
+        file_format: DocFormat,
+        language: DocLanguage,
+        output_file: Path | None = None,
+        revision: int | None = None,
+    ) -> Path:
         """Return the path of the downloaded document."""
-        self.calls.append(("download", ref.document_id, file_format, language, output_file))
+        self.calls.append(("download", ref.document_id, file_format, language, output_file, revision))
         assert self.downloaded is not None, "the test names the file the download returns"
         return self.downloaded
 
@@ -381,7 +388,7 @@ def test_download_document_tool(fake_api: FakeApi, tmp_path: Path) -> None:
 
     payload = _payload(result)
     assert payload == {"path": str(document_file), "size_bytes": 7}
-    assert ("download", "T25-SG12-C-0192", DocFormat.WORD, DocLanguage.FRENCH, None) in fake_api.calls
+    assert ("download", "T25-SG12-C-0192", DocFormat.WORD, DocLanguage.FRENCH, None, None) in fake_api.calls
 
 
 def test_download_document_tool_writes_the_named_file(fake_api: FakeApi, tmp_path: Path) -> None:
@@ -393,6 +400,18 @@ def test_download_document_tool_writes_the_named_file(fake_api: FakeApi, tmp_pat
 
     call = next(call for call in fake_api.calls if call[0] == "download")
     assert call[4] == Path("report.docx")
+    assert call[5] is None
+
+
+def test_download_document_tool_passes_the_revision(fake_api: FakeApi, tmp_path: Path) -> None:
+    """The download tool passes the requested version on."""
+    fake_api.downloaded = tmp_path / "document.docx"
+    fake_api.downloaded.write_bytes(b"content")
+
+    _call("download_document", {"document_id": "T25-SG12-C-0192", "revision": 1})
+
+    call = next(call for call in fake_api.calls if call[0] == "download")
+    assert call[5] == 1
 
 
 def test_documents_for_question_tool(fake_api: FakeApi) -> None:

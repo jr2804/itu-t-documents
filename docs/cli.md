@@ -293,11 +293,13 @@ itu-t-documents download --document T25-SG12-C-0192 --format MSW --output-file ~
 | `DOCUMENT`, `--document` | The DMS identifier, as the only positional argument or as an option | required |
 | `--format` | `PDF`, `MSW` (Word), `ZIP`, `HTM` | `PDF` |
 | `--language` | `E`, `F`, `S`, `A`, `C`, `R` | `E` |
+| `--revision` | `0` original, `1` first revision, … | latest version |
 | `--output-file`, `-o` | A path to write to | the cache |
 
 Without `--output-file` the document is written into the file cache. The
-package picks the rendition that matches the format and the language, and it
-prefers the original over a revision.
+package picks the rendition that matches the format and the language and
+downloads the latest version of the document. Pass `--revision 0` for the
+original, or `--revision 1` for the first revision.
 
 Not every document is published in every rendition. `T25-SG12-C-0192` has no
 PDF, for example — it is `MSW-E` only. When the requested rendition does not

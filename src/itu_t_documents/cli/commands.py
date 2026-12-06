@@ -84,8 +84,14 @@ def download(
     file_format: args.FileFormat = DocFormat.PDF,
     language: args.Language = DocLanguage.ENGLISH,
     output_file: args.OutputFile = None,
+    revision: args.Revision = None,
 ) -> None:
-    """Download a document from the ITU-T document management system."""
+    """Download a document from the ITU-T document management system.
+
+    The version of the document is the latest one the DMS publishes, unless
+    another one is asked for: ``0`` is the original, ``1`` the first
+    revision.
+    """
     ref = DocumentRef.parse(document)
     with ItuDocuments() as api:
         path_file = api.download(
@@ -93,6 +99,7 @@ def download(
             file_format=file_format,
             language=language,
             output_file=Path(output_file) if output_file else None,
+            revision=revision,
         )
     print(f"{path_file} ({path_file.stat().st_size} bytes)")
 

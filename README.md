@@ -305,8 +305,8 @@ per sub-type over the whole study period.
 A document is published in the format it was submitted in, so the format and
 the language of a download have to match what the DMS offers for that
 document. `T25-SG12-COL-0001`, for example, is available as `MSW` in six
-languages; the package picks the rendition that matches and prefers the
-original over a revision.
+languages; the package picks the rendition that matches and downloads the
+latest version of the document unless you ask for another one.
 
 ## TIES credentials
 

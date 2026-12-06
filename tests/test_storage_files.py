@@ -84,3 +84,72 @@ def test_find_without_a_matching_rendition(tmp_path: Path) -> None:
     cache.store(REF, DocFormat.PDF, DocLanguage.ENGLISH, b"pdf")
 
     assert cache.find(REF, DocFormat.WORD, DocLanguage.ENGLISH) is None
+
+
+def test_find_a_specific_revision(tmp_path: Path) -> None:
+    """A revision is found when that version is asked for."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"original")
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"revision", revision=1)
+
+    found = cache.find(REF, DocFormat.WORD, DocLanguage.ENGLISH, revision=1)
+
+    assert found is not None
+    assert found.read_bytes() == b"revision"
+
+
+def test_find_the_original_only_when_it_is_asked_for(tmp_path: Path) -> None:
+    """The original is not returned when a revision was asked for."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"original")
+
+    assert cache.find(REF, DocFormat.WORD, DocLanguage.ENGLISH, revision=1) is None
+
+
+def test_find_latest_returns_the_highest_revision(tmp_path: Path) -> None:
+    """The latest cached rendition is the one with the highest revision."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"original")
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"revision-1", revision=1)
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"revision-2", revision=2)
+
+    found = cache.find_latest(REF, DocFormat.WORD, DocLanguage.ENGLISH)
+
+    assert found is not None
+    assert found.read_bytes() == b"revision-2"
+
+
+def test_find_latest_returns_the_original_when_there_is_no_revision(tmp_path: Path) -> None:
+    """The original is the latest version when no revision is cached."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"original")
+
+    found = cache.find_latest(REF, DocFormat.WORD, DocLanguage.ENGLISH)
+
+    assert found is not None
+    assert found.read_bytes() == b"original"
+
+
+def test_find_latest_without_a_cached_document(tmp_path: Path) -> None:
+    """No latest rendition exists for a document that was never downloaded."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+
+    assert cache.find_latest(REF, DocFormat.WORD, DocLanguage.ENGLISH) is None
+
+
+def test_find_latest_without_a_matching_rendition(tmp_path: Path) -> None:
+    """No latest rendition exists when only another format is cached."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.PDF, DocLanguage.ENGLISH, b"pdf")
+
+    assert cache.find_latest(REF, DocFormat.WORD, DocLanguage.ENGLISH) is None
+
+
+def test_load_a_specific_revision(tmp_path: Path) -> None:
+    """A revision is read back when that version is asked for."""
+    cache = FileCache(Settings(cache_dir=tmp_path))
+    cache.store(REF, DocFormat.WORD, DocLanguage.ENGLISH, b"revision", revision=1)
+
+    assert cache.load(REF, DocFormat.WORD, DocLanguage.ENGLISH, revision=1) == b"revision"
+    assert cache.has(REF, DocFormat.WORD, DocLanguage.ENGLISH, revision=1) is True
+    assert cache.has(REF, DocFormat.WORD, DocLanguage.ENGLISH, revision=2) is False

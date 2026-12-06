@@ -3,6 +3,10 @@
 The file cache is asked first: a document that was downloaded once is not
 downloaded again. Otherwise the detail page names the renditions, the TIES
 session downloads the one that was asked for, and the file cache keeps it.
+
+A document that the DMS revised has more than one version: the original and
+its revisions. The latest version is the current text of the document and is
+the default of a request; an older version is asked for by its number.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from itu_t_documents.http.client import ItuClient
 from itu_t_documents.models.document_formats import matches_format
 from itu_t_documents.models.documents import DocumentRef
 from itu_t_documents.models.enums import DocFormat, DocLanguage
+from itu_t_documents.models.versions import revision_of, select_version, version_label
 from itu_t_documents.storage.database import MetadataStore
 from itu_t_documents.storage.files import FileCache
 
@@ -31,8 +36,13 @@ def download_document(
     file_format: DocFormat = DocFormat.PDF,
     language: DocLanguage = DocLanguage.ENGLISH,
     output_file: Path | None = None,
+    revision: int | None = None,
 ) -> Path:
     """Download a document, reusing the cached copy when possible.
+
+    The version of the document is the latest one the DMS publishes, unless
+    another one is asked for: ``0`` is the original, ``1`` the first
+    revision.
 
     Args:
         client: The HTTP client that authenticates with TIES and downloads.
@@ -43,6 +53,8 @@ def download_document(
         file_format: The requested format.
         language: The requested language.
         output_file: A path to write the document to. Defaults to the file cache.
+        revision: The version of the document: ``0`` is the original, ``1``
+            the first revision. ``None`` is the latest version.
 
     Returns:
         The path of the downloaded document.
@@ -56,21 +68,24 @@ def download_document(
         InvalidDocumentError: When the ITU-T answers with something else
             than the document — the page of its access policy, most likely.
     """
-    cached = cache.find(ref, file_format, language)
-    if cached is not None and _is_document(file_format, cached):
-        if output_file is None:
-            return cached
-        output_file.parent.mkdir(parents=True, exist_ok=True)
-        output_file.write_bytes(cached.read_bytes())
-        return output_file
+    if revision is not None:
+        # An asked for version is unambiguous, so the cache answers it
+        # without reading the detail page of the document.
+        cached = cache.find(ref, file_format, language, revision_of(revision))
+        if cached is not None and _is_document(file_format, cached):
+            return _deliver(cached, output_file)
+    else:
+        cached = cache.find_latest(ref, file_format, language)
+        if cached is not None and _is_document(file_format, cached):
+            return _deliver(cached, output_file)
 
     metadata = fetch_document_detail(client, ref)
     candidates = [file for file in metadata.files if file.file_format is file_format and file.language is language]
-    target = next((file for file in candidates if file.revision is None), None)
-    if target is None and candidates:
-        target = min(candidates, key=lambda file: file.revision or 0)
+    target = select_version(candidates, revision)
     if target is None:
-        raise FileNotFoundError(f"{ref.document_id} is not available as {file_format.value}-{language.value}")
+        raise FileNotFoundError(
+            f"{ref.document_id} is not available as {file_format.value}-{language.value} in {version_label(revision)}"
+        )
 
     session = client.authenticate(target.url)
     response = session.get(target.url, follow_redirects=True)
@@ -107,6 +122,15 @@ def download_document(
         output_file.write_bytes(content)
         return output_file
     return stored
+
+
+def _deliver(path_file: Path, output_file: Path | None) -> Path:
+    """Copy a cached document to the requested path, when there is one."""
+    if output_file is None:
+        return path_file
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_bytes(path_file.read_bytes())
+    return output_file
 
 
 def _is_document(file_format: DocFormat, path_file: Path) -> bool:

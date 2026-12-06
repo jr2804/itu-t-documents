@@ -162,8 +162,8 @@ A revised document replaces the `!!` separator by `!R1!`, `!R2!` and so on:
 
 The detail page of a document lists the original and every revision, and a
 revision may be published in more languages than the original. The package
-prefers the original and falls back to the lowest revision when the original
-is gone.
+downloads the latest version of a document and falls back to an older version
+only when a specific one is asked for.
 
 ### Existence
 

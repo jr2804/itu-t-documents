@@ -46,7 +46,7 @@ that runs in your shell finds them on its own.
 | `contributions_by_source` | `source`*, `study_group`, `study_period` | *"Which contributions were made by company XYZ in study group 12?"* |
 | `top_sources` | `study_group`, `last_meetings`, `study_period`, `limit` | *"Which source submitted the most documents (TD + C) to the last three meetings?"* |
 | `search_documents` | `study_group`, `doc_type`, `meeting`, `question`, `source`, `study_period`, `limit` | *"Show me the contributions of Huawei in SG12"* |
-| `download_document` | `document_id`*, `file_format`, `language`, `output_path` | *"Download T25-SG12-R-0001 as Word"* |
+| `download_document` | `document_id`*, `file_format`, `language`, `output_path`, `revision` | *"Download T25-SG12-R-0001 as Word"* |
 | `list_periods` | — | *"Which study periods are there?"* |
 | `list_study_groups` | `study_period` | *"Which study groups does the ITU-T have?"* |
 | `list_structure` | `study_group`, `study_period` | *"Which working groups does SG13 have?"* |
@@ -71,6 +71,9 @@ limitation described in [the CLI guide](cli.md#documents).
 
 `list_questions` separates the people by role: `rapporteurs`,
 `co_rapporteurs` and `other_people`.
+
+`download_document` downloads the latest version of the document by default.
+Pass `revision=0` for the original, or `revision=1` for the first revision.
 
 ## The three questions the tools exist for
 

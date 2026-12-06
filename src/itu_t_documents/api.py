@@ -126,8 +126,13 @@ class ItuDocuments(SyncOperations, QueryOperations, PublicationOperations):
         file_format: DocFormat = DocFormat.PDF,
         language: DocLanguage = DocLanguage.ENGLISH,
         output_file: Path | None = None,
+        revision: int | None = None,
     ) -> Path:
         """Download a document, reusing the cached copy when possible.
+
+        The version of the document is the latest one the DMS publishes,
+        unless another one is asked for: ``0`` is the original, ``1`` the
+        first revision.
 
         Raises :class:`FileNotFoundError` when the document is not available
         in the requested format and language, and :class:`AccessDeniedError`
@@ -142,4 +147,5 @@ class ItuDocuments(SyncOperations, QueryOperations, PublicationOperations):
             file_format=file_format,
             language=language,
             output_file=output_file,
+            revision=revision,
         )
