@@ -83,9 +83,7 @@ def download_document(
     candidates = [file for file in metadata.files if file.file_format is file_format and file.language is language]
     target = select_version(candidates, revision)
     if target is None:
-        raise FileNotFoundError(
-            f"{ref.document_id} is not available as {file_format.value}-{language.value} in {version_label(revision)}"
-        )
+        raise FileNotFoundError(f"{ref.document_id} is not available as {file_format.value}-{language.value} in {version_label(revision)}")
 
     session = client.authenticate(target.url)
     response = session.get(target.url, follow_redirects=True)
