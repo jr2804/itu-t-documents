@@ -8,10 +8,10 @@ model so that each module has one responsibility.
 from __future__ import annotations
 
 import os
-import tomllib
 from pathlib import Path
 from typing import Any
 
+from config_hierarchy import load
 from pydantic.fields import FieldInfo
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource
 
@@ -51,8 +51,7 @@ class TomlConfigSource(PydanticBaseSettingsSource):
         """Return the settings found in the configuration file."""
         if not self._path.is_file():
             return {}
-        with self._path.open("rb") as handle:
-            raw = tomllib.load(handle)
+        raw = load([self._path]).files[0].data
         values: dict[str, Any] = {}
         for section, mapping in _TOML_SECTION_MAP.items():
             section_values = raw.get(section)
