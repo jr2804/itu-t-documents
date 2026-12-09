@@ -43,6 +43,7 @@ Most commands take the study group and the study period. The filters of
 | `documents`, `top-sources` | The metadata store only | none |
 | `download` | The file cache, then the ITU-T | TIES, unless the file is cached |
 | `test-signals`, `test-signal`, `test-signal-files` | The metadata store, then the test signal database of the ITU | none |
+| `terms` | The metadata store, then the terminology application of the ITU | none |
 | `download-test-signal` | The file cache, then the test signal database of the ITU | none |
 | `auth` | The TIES login | TIES |
 | `mcp` | Every source above, per tool | TIES only for `download_document` |
@@ -496,6 +497,42 @@ the one in force — resolves to the first of them, the one in force. When the
 ITU answers with a page instead of the file, the command fails rather than
 storing the page; when it publishes no file at the link, the command names
 the link.
+
+## The terms and definitions
+
+### `terms`
+
+Search the terms and the abbreviations the recommendations of the ITU define.
+The search needs no account; the results are read from the ITU once and
+answered from the local database afterwards, for a day. See
+[the guide to the terms and definitions](terminology.md).
+
+```bash
+itu-t-documents terms SONET --exact
+itu-t-documents terms network --sector R --cct
+itu-t-documents terms network --status 2 --from 2020-01-01 --to 2021-01-01
+```
+
+```text
+T  abbreviation SONET
+      Synchronous Optical Network
+      ITU-T G.9807.1 (02/2023) — In force, no paragraph, modified 2023-07-04
+7 terms.
+```
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `TEXT` | The term or the abbreviation to look for, at least two characters | required |
+| `--sector` | `T` (ITU-T), `R` (ITU-R), `T,R` (both) | `T,R` |
+| `--status` | `1` in force, `0` superseded, `2` both | `1` |
+| `--type` | `any`, `term`, `abbreviation` | `any` |
+| `--cct` | Keep only the terms the Coordination Committee for Terminology validated | off |
+| `--exact` | The term has to match the text exactly | off |
+| `--from`, `--to` | The dates an entry was modified between, `YYYY-MM-DD` | no filter |
+| `--refresh` | Read the results again from the ITU | off |
+
+A search of fewer than two characters is refused: a single letter matches tens
+of thousands of terms and the answer is tens of megabytes.
 
 ## The accounts and the server
 

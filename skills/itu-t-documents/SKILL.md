@@ -31,6 +31,7 @@ be asked on the command line, and the Python API is the method behind both.
 | One edition of a recommendation | `itu-t-documents download-recommendation P.501` |
 | The test signals of a recommendation | `itu-t-documents test-signal P.501` — the files in force come first |
 | One file of a test signal | `itu-t-documents download-test-signal P.501 3` — by position or by name, no account |
+| What the ITU defines as a term | `itu-t-documents terms SONET --exact` — no account, kept for a day |
 | A question an agent asks | the MCP server: `itu-t-documents mcp` |
 
 The command line and the MCP server are covered in
@@ -95,12 +96,12 @@ in again, report it as a missing membership.
 itu-t-documents mcp                  # speaks MCP over stdio
 ```
 
-The server offers seventeen tools: `list_meetings`, `list_questions`,
+The server offers eighteen tools: `list_meetings`, `list_questions`,
 `documents_for_question`, `contributions_by_source`, `search_documents`,
 `top_sources`, `download_document`, `list_periods`, `list_study_groups`,
 `list_structure`, `search_structure`, `recommendation_packages`,
 `recommendation_component`, `download_recommendation`, `test_signals`,
-`test_signal_files` and `download_test_signal`. Each tool is equivalent to a command
+`test_signal_files`, `download_test_signal` and `search_terms`. Each tool is equivalent to a command
 and to a method of the API — see [references/mcp.md](references/mcp.md) for the
 table and for the differences that are deliberate.
 

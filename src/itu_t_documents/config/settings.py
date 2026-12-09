@@ -144,6 +144,13 @@ class Settings(BaseSettings):
         default=DocLanguage.ENGLISH,
         description="The language of the publications that are downloaded by default.",
     )
+    terms_ttl: int = Field(
+        default=60 * 60 * 24,
+        ge=0,
+        description=(
+            "How long the results of a search for terms and definitions are answered from the store, in seconds. 0 reads the ITU again for every search."
+        ),
+    )
 
     @property
     def config_file(self) -> Path:

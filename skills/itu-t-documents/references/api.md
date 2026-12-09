@@ -54,6 +54,7 @@ with ItuDocuments() as api:
 | `contributions_by_source(study_group, source, ...)` | The contributions of one source. |
 | `top_sources(study_group, meetings, ...)` | The most prolific sources of the given meetings. |
 | `download(ref, file_format, language, output_file=None)` | Downloads one file. |
+| `search_terms(term, *, sector, status, term_type, validated_by_cct, exact, modified_from, modified_to, refresh, ttl)` | Searches the terms and definitions of the ITU. |
 
 ### Finding documents
 

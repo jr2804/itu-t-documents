@@ -76,18 +76,23 @@ class FakeClient(ItuClient):
         self.signal_missing: list[str] = []
         self.signal_status: int = 404
         self.signal_answer: bytes | None = None
+        self.terms_answer: str | None = None
+        self.charsets: list[str | None] = []
         self.session = httpx.Client(
             transport=httpx.MockTransport(self._document_handler()),
             follow_redirects=True,
         )
 
-    def get_text(self, url: str) -> str:
+    def get_text(self, url: str, charset: str | None = None) -> str:
         """Return the fixture that matches the requested URL."""
         self.requested.append(url)
+        self.charsets.append(charset)
         if "/api/testsignals/allsignals" in url:
             return self._read("test_signals.json")
         if "/api/testsignals/signalfiles" in url:
             return self._read(f"test_signal_files_{url.rsplit('ts_id=', maxsplit=1)[-1]}.json")
+        if "/api/Terms/GetTerms" in url:
+            return self.terms_answer or self._read("terms_network.json")
         if "loqr.aspx" in url:
             return self._read("questions.html")
         if "sgstructure.aspx" in url:

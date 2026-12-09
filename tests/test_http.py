@@ -60,6 +60,26 @@ def test_decode_falls_back_to_the_default_charset() -> None:
     assert decode(response) == "café"
 
 
+def test_decode_uses_the_charset_it_is_given() -> None:
+    """An answer that declares no charset is decoded as it was asked for."""
+    response = httpx.Response(200, content="Réseau".encode(), headers={"content-type": "application/json"})
+
+    assert decode(response, "utf-8") == "Réseau"
+    assert decode(response) != "Réseau"
+
+
+def test_get_text_decodes_as_it_is_asked_for(tmp_path: Path) -> None:
+    """A page is fetched through the caching client and decoded with the charset given."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content="Réseau".encode(), headers={"content-type": "application/json"})
+
+    with _client(tmp_path, handler) as client:
+        body = client.get_text("https://www.itu.int/mws/api/Terms/GetTerms", charset="utf-8")
+
+    assert body == "Réseau"
+
+
 def test_authenticate_without_credentials(tmp_path: Path) -> None:
     """A login without credentials is refused."""
     with ItuHttpClient(Settings(cache_dir=tmp_path)) as client, pytest.raises(AuthenticationError, match="no TIES credentials"):

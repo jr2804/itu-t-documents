@@ -99,3 +99,16 @@ class SignalHost(Protocol):
 
     settings: Settings
     """The configuration the operations take their defaults from."""
+
+
+class TerminologyHost(Protocol):
+    """What the terminology operations need from the class they are mixed into."""
+
+    client: ItuClient
+    """The HTTP client the operations read the ITU with."""
+
+    store: MetadataStore
+    """The metadata store the operations keep the results of a search in."""
+
+    settings: Settings
+    """The configuration the operations take the lifetime of a search from."""

@@ -10,7 +10,7 @@ import httpx
 from cyclopts import App
 
 from itu_t_documents.__about__ import __version__
-from itu_t_documents.cli import commands, signals
+from itu_t_documents.cli import commands, signals, terminology
 from itu_t_documents.errors import ItuError
 
 
@@ -59,6 +59,7 @@ app.command(commands.sync)
 app.command(signals.test_signal_files, name="test-signal-files")
 app.command(signals.test_signal, name="test-signal")
 app.command(signals.test_signals, name="test-signals")
+app.command(terminology.terms, name="terms")
 app.command(commands.top_sources, name="top-sources")
 app.default(commands.default)
 

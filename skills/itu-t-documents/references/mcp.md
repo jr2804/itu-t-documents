@@ -36,6 +36,7 @@ registered as a stdio server:
 | `recommendation_packages` | The editions of a recommendation and their patches. | `address` |
 | `recommendation_component` | One edition of a recommendation. | `address` |
 | `download_recommendation` | One edition of a recommendation on disk. | `address`, `package`, `file_format`, `language`, `with_patches` |
+| `search_terms` | The terms and definitions of the ITU. | `term`, `sector`, `status`, `term_type`, `validated_by_cct`, `exact`, `modified_from`, `modified_to`, `refresh` |
 
 The defaults: `study_group` is 12, `study_period` is the current period for
 the catalogue and every stored period for the documents, `doc_type` is every

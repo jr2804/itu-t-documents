@@ -1,6 +1,6 @@
 # ITU-T Documents — MCP Server
 
-The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as seventeen tools.
+The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as eighteen tools.
 
 ## Purpose
 
@@ -39,6 +39,7 @@ The three interfaces are one package. Whoever can ask the MCP server something c
 | `test_signals` | `ItuDocuments.test_signals()` | `test-signals` |
 | `test_signal_files` | `ItuDocuments.test_signal_files()` | `test-signal-files` |
 | `download_test_signal` | `ItuDocuments.download_test_signal()` | `download-test-signal` |
+| `search_terms` | `ItuDocuments.search_terms()` | `terms` |
 
 The table is binding. `tests/test_mcp_server.py` reads it and fails when a tool has no row, when the API method of a row does not exist or when the CLI command of a row is not registered.
 

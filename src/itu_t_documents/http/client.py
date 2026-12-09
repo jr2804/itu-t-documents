@@ -42,8 +42,15 @@ class ItuClient(Protocol):
     stand-in that serves recorded pages.
     """
 
-    def get_text(self, url: str) -> str:
-        """Return the decoded body of a page."""
+    def get_text(self, url: str, charset: str | None = None) -> str:
+        """Return the decoded body of a page.
+
+        Args:
+            url: The absolute URL to fetch.
+            charset: The charset to decode the body with. Defaults to the
+                charset the answer declares, then to ISO-8859-1, which the
+                meeting document pages are encoded in.
+        """
         ...
 
     def get_file(self, url: str) -> httpx.Response:
@@ -140,18 +147,21 @@ class ItuHttpClient:
         """
         return self._cached_client.get(url)
 
-    def get_text(self, url: str) -> str:
+    def get_text(self, url: str, charset: str | None = None) -> str:
         """Fetch a public page through the HTTP cache and return its body.
 
         Args:
             url: The absolute URL to fetch.
+            charset: The charset to decode the body with. Defaults to the
+                charset the answer declares, then to ISO-8859-1, which the
+                meeting document pages are encoded in.
 
         Returns:
             The decoded response body.
         """
         response = self.get(url)
         response.raise_for_status()
-        return decode(response)
+        return decode(response, charset)
 
     def get_file(self, url: str) -> httpx.Response:
         """Fetch a file, without the HTTP cache and without a session.
@@ -225,17 +235,20 @@ class ItuHttpClient:
         self.close()
 
 
-def decode(response: httpx.Response) -> str:
+def decode(response: httpx.Response, charset: str | None = None) -> str:
     """Decode the body of a response.
 
     Args:
         response: The response to decode.
+        charset: The charset to decode with, for an answer that declares
+            none and is not encoded in ISO-8859-1. Defaults to the charset
+            the answer declares, then to ISO-8859-1.
 
     Returns:
         The decoded text of the response.
     """
-    charset = response.charset_encoding or DEFAULT_CHARSET
-    return response.content.decode(charset, errors="replace")
+    encoding = charset or response.charset_encoding or DEFAULT_CHARSET
+    return response.content.decode(encoding, errors="replace")
 
 
 def cache_file(settings: Settings) -> Path:

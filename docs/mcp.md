@@ -57,6 +57,7 @@ that runs in your shell finds them on its own.
 | `test_signals` | `category`, `refresh` | *"Which test signals does the ITU-T publish for video?"* |
 | `test_signal_files` | `address`*, `refresh` | *"Which files belong to P.501, and which of them are in force?"* |
 | `download_test_signal` | `address`*, `file`*, `depth` | *"Download the speech signals of Annex E of P.501."* |
+| `search_terms` | `term`*, `sector`, `status`, `term_type`, `validated_by_cct`, `exact`, `modified_from`, `modified_to`, `refresh` | *"What does the ITU-T define as X?"* |
 
 A parameter marked with an asterisk is required. Every tool that takes them
 defaults to study group `12` and the current study period; `search_documents`
@@ -146,6 +147,17 @@ before you download one.
 
 [The guide to the test signals](test-signals.md) describes the files, the
 positions and the archives.
+
+## The terms and definitions
+
+The **terms and the abbreviations** the recommendations define are public as
+well: `search_terms` needs no account. It searches the terminology
+application of the ITU and answers from the local database for a day
+afterwards. The same term is often defined by several recommendations, so an
+entry names the publication it comes from.
+
+[The guide to the terms and definitions](terminology.md) describes the
+entries, the filters and the cache.
 
 ## The catalogue tools
 

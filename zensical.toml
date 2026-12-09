@@ -19,6 +19,7 @@ nav = [
     { "The MCP server" = "mcp.md" },
     { "The publications" = "publications.md" },
     { "The test signals" = "test-signals.md" },
+    { "The terms and definitions" = "terminology.md" },
     { "How it works" = "how-it-works.md" },
     { "The catalogue of the ITU-T" = "catalogue.md" },
   ] },
@@ -26,6 +27,7 @@ nav = [
     { "API reference" = "reference/api.md" },
     { "The ITU-T Document Management System" = "reference/itu-dms.md" },
     { "The publications of the ITU" = "reference/publications.md" },
+    { "The terminology application of the ITU" = "reference/itu-terminology.md" },
   ] },
   { "Development" = [
     { "Development" = "development.md" },

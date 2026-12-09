@@ -210,6 +210,39 @@ yours. The models are `TestSignal` and `SignalFile` of
 `SignalScope` and `SignalArchiveKind`. See
 [the guide to the test signals](test-signals.md).
 
+### The terms and definitions
+
+The terms and the abbreviations the recommendations of the ITU define are
+public. A search is read from the ITU once and answered from the metadata
+store afterwards, until the results are older than the lifetime:
+
+```python
+search_terms(term: str, *, sector=TermSectorFilter.ALL, status=TermStatusFilter.IN_FORCE,
+             term_type=TermTypeFilter.ANY, validated_by_cct=False, exact=False,
+             modified_from=None, modified_to=None, refresh=False, ttl=None) -> list[Term]
+```
+
+```python
+from itu_t_documents import ItuDocuments
+from itu_t_documents.models.terminology import TermSectorFilter, TermStatusFilter
+
+with ItuDocuments() as api:
+    entries = api.search_terms("network", sector=TermSectorFilter.T, status=TermStatusFilter.ALL)
+    entry = entries[0]
+
+    entry.term                    # the term in English
+    entry.definition              # its definition, or None
+    entry.translations["fr"].term # the term in French, when there is one
+    entry.publication.name        # "ITU-T G.9807.1 (02/2023)"
+    entry.modified_on             # datetime.date(2023, 7, 4)
+```
+
+`term` needs at least two characters: a single letter matches tens of
+thousands of terms. `ttl` overrides `terms_ttl` for that search and
+`refresh` reads the ITU again. The models are `Term`,
+`TermTranslation`, `TermPublication` and `TermQuery`; see
+[the guide to the terms and definitions](terminology.md).
+
 ### The catalogue
 
 ```python
@@ -333,7 +366,8 @@ it for the store it opened.
 
 The tables are `study_period`, `study_group`, `meeting`, `question`,
 `person`, `document`, `document_source`, `document_question`,
-`document_file`, `test_signal` and `signal_file`.
+`document_file`, `test_signal`, `signal_file`, `term`, `term_search`
+and `term_search_result`.
 
 ## The file cache
 
@@ -409,5 +443,6 @@ the connection limit of the HTTP client.
 | `user_agent` | `ITU_USER_AGENT` | The user agent of the requests |
 | `verify_tls` | `ITU_VERIFY_TLS` | Whether the TLS certificates are verified |
 | `secretspec_manifest` | `ITU_SECRETSPEC_MANIFEST` | The manifest of the secretspec provider |
+| `terms_ttl` | `ITU_TERMS_TTL` | How long the results of a search for terms are answered from the store, in seconds |
 
 See [getting started](getting-started.md) for the file format.
