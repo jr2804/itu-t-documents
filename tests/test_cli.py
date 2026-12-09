@@ -188,6 +188,12 @@ class FakeApi:
         self.calls.append(("download_publication", address, kwargs))
         return [self.downloaded] if self.downloaded else []
 
+    def download_component(self, address: str, **kwargs) -> Path:
+        """Return the path of the downloaded component."""
+        self.calls.append(("download_component", address, kwargs))
+        assert self.downloaded is not None, "the test names the file the download returns"
+        return self.downloaded
+
 
 class RefusingApi:
     """A stand-in for the API whose download fails with a given error."""
@@ -790,6 +796,18 @@ def test_download_recommendation_command_with_an_output_file(fake_api: FakeApi, 
 
     call = next(call for call in fake_api.calls if call[0] == "download_publication")
     assert call[2]["output_file"] == Path("report.pdf")
+
+
+def test_download_component_command(fake_api: FakeApi, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    """The command downloads one component by the address of the component."""
+    downloaded = tmp_path / "PDF-E.pdf"
+    downloaded.write_bytes(b"%PDF-1.4")
+    fake_api.downloaded = downloaded
+
+    commands.download_component(address="T-REC-P.501-200109-S!Err1", file_format=PublicationFormat.PDF, language=DocLanguage.FRENCH, output_file="erratum.pdf")
+
+    assert str(downloaded) in capsys.readouterr().out
+    assert ("download_component", "T-REC-P.501-200109-S!Err1") in [call[:2] for call in fake_api.calls]
 
 
 def test_recommendation_command_without_an_edition(fake_api: FakeApi, capsys: pytest.CaptureFixture[str]) -> None:

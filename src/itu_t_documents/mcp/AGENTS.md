@@ -1,6 +1,6 @@
 # ITU-T Documents — MCP Server
 
-The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as eighteen tools.
+The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as nineteen tools.
 
 ## Purpose
 
@@ -36,6 +36,7 @@ The three interfaces are one package. Whoever can ask the MCP server something c
 | `recommendation_packages` | `ItuDocuments.recommendation_packages()` | `recommendation` |
 | `recommendation_component` | `ItuDocuments.recommendation_component()` | `recommendation --package` |
 | `download_recommendation` | `ItuDocuments.download_publication()` | `download-recommendation` |
+| `download_component` | `ItuDocuments.download_component()` | `download-component` |
 | `test_signals` | `ItuDocuments.test_signals()` | `test-signals` |
 | `test_signal_files` | `ItuDocuments.test_signal_files()` | `test-signal-files` |
 | `download_test_signal` | `ItuDocuments.download_test_signal()` | `download-test-signal` |
@@ -50,7 +51,7 @@ The differences below are deliberate. Any other difference between a tool and it
 - **`top_sources`** counts the `last_meetings` most recent stored meetings. The command takes the same option; the API method accepts either their codes or `last_meetings`.
 - **`download_document`** takes `document_id`, `file_format`, `language`, `output_path` and `revision`. The options of the command are `--document`, `--format`, `--language`, `--output-file` and `--revision`.
 - **Errors.** A tool does not catch what the API raises: the server reports a failed call to the client. The command line turns every domain failure into one line on standard error and exit code 1.
-- **The publications.** `recommendation_packages`, `recommendation_component` and `download_recommendation` read the recommendations of the ITU-T and the ITU-R, their supplements and the patches that belong to an edition. The command line takes the same options: `--package` for the position of the edition, `--format` and `--language` for the rendition, and `--with-patches` for the patches of the edition.
+- **The publications.** `recommendation_packages`, `recommendation_component`, `download_recommendation` and `download_component` read the recommendations of the ITU-T and the ITU-R, their supplements and the patches that belong to an edition. The command line takes the same options: `--package` for the position of the edition, `--format` and `--language` for the rendition, and `--with-patches` for the patches of the edition; `download_component` takes the address of one component, `T-REC-P.501-200109-S!Err1`, instead.
 - **Commands without a tool.** `auth`, `mcp`, `default` and `sync` exist on the command line only. They start, configure or feed the package; they do not ask it a question.
 
 ### The tool contract

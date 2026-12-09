@@ -108,6 +108,7 @@ an implementer's guide now and then:
 | `recommendation_package(address, index=-1)` | One package of the editions. |
 | `recommendation_component(address)` | One component of a recommendation, with its renditions. |
 | `download_publication(address, package=None, file_format=None, language=None, output_file=None, with_patches=False)` | Downloads an edition of a recommendation. |
+| `download_component(address, file_format=None, language=None, output_file=None)` | Downloads one component of a recommendation by its address, e.g. `T-REC-P.501-200109-S!Err1`. |
 
 ```python
 with ItuDocuments() as api:

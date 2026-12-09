@@ -29,6 +29,7 @@ be asked on the command line, and the Python API is the method behind both.
 | The structure of a study group | `itu-t-documents structure --study-group 12` |
 | The editions of a recommendation | `itu-t-documents recommendation P.501` |
 | One edition of a recommendation | `itu-t-documents download-recommendation P.501` |
+| One erratum, amendment, corrigendum, appendix or implementer's guide | `itu-t-documents download-component 'T-REC-P.501-200109-S!Err1'` — by the address of the component, in single quotes |
 | The test signals of a recommendation | `itu-t-documents test-signal P.501` — the files in force come first |
 | One file of a test signal | `itu-t-documents download-test-signal P.501 3` — by position or by name, no account |
 | What the ITU defines as a term | `itu-t-documents terms SONET --exact` — no account, kept for a day |
@@ -96,14 +97,23 @@ in again, report it as a missing membership.
 itu-t-documents mcp                  # speaks MCP over stdio
 ```
 
-The server offers eighteen tools: `list_meetings`, `list_questions`,
+The server offers nineteen tools: `list_meetings`, `list_questions`,
 `documents_for_question`, `contributions_by_source`, `search_documents`,
 `top_sources`, `download_document`, `list_periods`, `list_study_groups`,
 `list_structure`, `search_structure`, `recommendation_packages`,
-`recommendation_component`, `download_recommendation`, `test_signals`,
-`test_signal_files`, `download_test_signal` and `search_terms`. Each tool is equivalent to a command
-and to a method of the API — see [references/mcp.md](references/mcp.md) for the
-table and for the differences that are deliberate.
+`recommendation_component`, `download_recommendation`, `download_component`,
+`test_signals`, `test_signal_files`, `download_test_signal` and `search_terms`.
+Each tool is equivalent to a command and to a method of the API — see
+[references/mcp.md](references/mcp.md) for the table and for the differences
+that are deliberate.
+
+Use `download_component` when the task asks for one patch of a
+recommendation — an erratum, an amendment, a corrigendum, an appendix, an
+implementer's guide — or for one edition on its own: the agent names the
+component by its address, `T-REC-P.501-200109-S!Err1`, the id of the page of
+the component on [www.itu.int](https://www.itu.int), never by the recommendation alone — `P.501` is
+refused with a way out. The tool takes no path: it returns the path of the
+publication in the cache, the directory when an archive was unpacked.
 
 Use the test signal tools when the task asks for the files a recommendation
 tests with — speech signals, images, videos, vectors: `test_signals` lists
@@ -139,6 +149,11 @@ with ItuDocuments() as api:
   errata, amendments and corrigenda that belong to it, now and then an
   appendix or an implementer's guide. `recommendation` lists the editions
   and their patches, the last one being the edition in force.
+  `download-component` takes one of them by the address of the component —
+  the recommendation, the month of the component and a letter, then `!` and
+  the letters of the patch: `T-REC-P.501-200005-S` is the edition of 05/2000
+  and `T-REC-P.501-200109-S!Err1` its erratum of 09/2001. Single quotes,
+  because of the `!`.
 - Everything already seen is answerable without a login: the metadata store and
   the file cache are the sources of truth for cached data.
 - The test signals of the ITU-T are public: `test-signals`, `test-signal`,

@@ -180,6 +180,7 @@ itu-t-documents download-test-signal P.501 3
 | `download` | download a document |
 | `recommendation` | show the editions of a recommendation and the patches that belong to them |
 | `download-recommendation` | download an edition of a recommendation |
+| `download-component` | download one component of a recommendation — an edition or a patch of it — by the address of the component |
 | `test-signals` | list the test signals of the ITU-T test signal database |
 | `test-signal` | show a test signal and its files |
 | `test-signal-files` | list the files of a test signal, one per line |
@@ -316,6 +317,7 @@ question about stored data is answered offline.
 | `recommendation_packages` | *"Which editions of P.501 are there, and what was amended?"* |
 | `recommendation_component` | *"In which formats is P.501 published?"* |
 | `download_recommendation` | *"Download the English PDF of the current P.501"* |
+| `download_component` | *"Download this erratum of P.501"* |
 | `test_signals` | *"Which test signals does the ITU-T publish for video?"* |
 | `test_signal_files` | *"Which files belong to P.501, and which of them are in force?"* |
 | `download_test_signal` | *"Download the speech signals of Annex E of P.501."* |

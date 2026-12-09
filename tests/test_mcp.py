@@ -215,6 +215,11 @@ class FakeApi:
         self.calls.append(("download_publication", address, kwargs))
         return [Path("/tmp/P-501/PDF-E.pdf")]
 
+    def download_component(self, address: str, **kwargs) -> Path:
+        """Return the path of the downloaded component."""
+        self.calls.append(("download_component", address, kwargs))
+        return Path("/cache/T-REC-P.501-200109-S!Err1/PDF-E.pdf")
+
 
 def test_list_meetings_tool(fake_api: FakeApi) -> None:
     """The meetings tool returns the meetings of the study group."""
@@ -546,6 +551,14 @@ def test_download_recommendation_tool(fake_api: FakeApi) -> None:
     result = _call("download_recommendation", {"address": "P.501"})
 
     assert _payload(result) == ["/tmp/P-501/PDF-E.pdf"]
+
+
+def test_download_component_tool(fake_api: FakeApi) -> None:
+    """The tool returns the path of the downloaded component and converts the format and the language."""
+    result = _call("download_component", {"address": "T-REC-P.501-200109-S!Err1", "file_format": "pdf"})
+
+    assert cast(Any, result).content[0].text == "/cache/T-REC-P.501-200109-S!Err1/PDF-E.pdf"
+    assert fake_api.calls == [("download_component", "T-REC-P.501-200109-S!Err1", {"file_format": PublicationFormat.PDF, "language": None})]
 
 
 @pytest.fixture

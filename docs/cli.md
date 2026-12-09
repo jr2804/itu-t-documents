@@ -362,6 +362,59 @@ unpacked, and the files it holds are listed. The
 [guide to the publications](publications.md) describes the editions, the
 patches and the archives.
 
+### `download-component`
+
+Download one component of a recommendation: an edition or a patch of it — an
+erratum, an amendment, a corrigendum, an appendix, an implementer's guide —
+by the address of the component. The default is the format and the language
+of the configuration.
+
+```bash
+itu-t-documents download-component 'T-REC-P.501-200109-S!Err1'
+itu-t-documents download-component 'T-REC-P.501-200109-S!Err1' --language F --output-file ~/erratum.pdf
+itu-t-documents download-component 'T-REC-P.501-200005-S' --format ZIP
+```
+
+```text
+/home/you/.cache/itu-t-documents/files/publications/T-REC-P.501-200109-S!Err1/PDF-E.pdf (33493 bytes)
+/home/you/erratum.pdf (39760 bytes)
+/home/you/.cache/itu-t-documents/files/publications/T-REC-P.501-200005-S/ZIP-E/
+  P.501e.doc (812032 bytes)
+  Software (268 bytes)
+```
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `ADDRESS`, `--address` | The address of the component, as the only positional argument | required |
+| `--format` | `PDF`, `EPUB`, `WORD`, `ZIP` | the format of the configuration, `PDF` |
+| `--language` | `E`, `F`, `S`, `A`, `C`, `R` | the language of the configuration, `E` |
+| `--output-file`, `-o` | A path to write a single file to | the cache |
+
+The address is the id the ITU writes in the address of the page of the
+component, `https://www.itu.int/rec/T-REC-P.501-200109-S!Err1`: the
+recommendation, the month of the component, a letter, then `!` and the
+letters of the patch. An edition on its own is a component as well —
+`T-REC-P.501-200005-S` is the edition of 05/2000 without its patches. Write
+the address in single quotes, because of the `!`: interactive bash expands it
+inside double quotes. The case of the letters does not matter. The address of
+a recommendation alone names no component and is refused with a way out:
+
+```text
+itu-t-documents: P.501 names a recommendation, not one component: name the edition, e.g. T-REC-P.501-202607-I
+```
+
+The command prints the path of the file and its size. A publication that the
+ITU publishes as an archive of documents is unpacked, and the directory and
+the files it holds are printed; `--output-file` delivers a single file only,
+an unpacked publication is answered from the cache. When the component is not
+published in the asked format, the publication the catalogue offers in that
+language is taken instead; when there is none, the command names the
+rendition it lacks:
+
+```text
+itu-t-documents: T-REC-P.501-200109-S!Err1 is not published as WORD-R
+```
+
 ## The test signals
 
 These commands read the **test signals** the recommendations test with —

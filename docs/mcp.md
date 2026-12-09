@@ -54,6 +54,7 @@ that runs in your shell finds them on its own.
 | `recommendation_packages` | `address`* | *"Which editions of P.501 are there, and what was amended?"* |
 | `recommendation_component` | `address`* | *"In which formats is P.501 published?"* |
 | `download_recommendation` | `address`*, `package`, `file_format`, `language`, `with_patches` | *"Download the English PDF of the current P.501"* |
+| `download_component` | `address`*, `file_format`, `language` | *"Download this erratum of P.501"* |
 | `test_signals` | `category`, `refresh` | *"Which test signals does the ITU-T publish for video?"* |
 | `test_signal_files` | `address`*, `refresh` | *"Which files belong to P.501, and which of them are in force?"* |
 | `download_test_signal` | `address`*, `file`*, `depth` | *"Download the speech signals of Annex E of P.501."* |
@@ -132,6 +133,17 @@ spellings work as well. The editions of a recommendation are returned as
 corrigenda and the other components the ITU published with it, an appendix
 or an implementer's guide — that belong to it. The last package holds the
 edition in force.
+
+One component on its own — an edition or a patch of it, an erratum, an
+amendment, a corrigendum, an appendix, an implementer's guide — is downloaded
+by **the address of the component**, `T-REC-P.501-200109-S!Err1`, with
+`download_component`. The address of a recommendation alone is refused,
+because the agent has to name the edition or the patch it means: the ids are
+those of the pages of the catalogue, `https://www.itu.int/rec/…`. The format
+and the language take the values of the command line, `PDF` or `pdf`, `E`
+or `e`; the tool takes no path and returns the path of the publication in the
+cache — the directory, when the publication is an archive that was
+unpacked.
 
 The guide to the publications describes the editions, the patches and the
 archives the ITU publishes a recommendation in.

@@ -155,6 +155,7 @@ recommendation_packages(address: str) -> list[EditionPackage]
 recommendation_package(address: str, index: int = -1) -> EditionPackage
 recommendation_component(address: str) -> Component
 download_publication(address: str, *, package=None, file_format=None, language=None, output_file=None, with_patches=False) -> list[Path]
+download_component(address: str, *, file_format=None, language=None, output_file=None) -> Path
 ```
 
 ```python
@@ -164,12 +165,27 @@ with ItuDocuments() as api:
     packages[1].patches            # the erratum and the amendment of 2000
 
     path = api.download_publication("P.501")
+    erratum = api.download_component(str(packages[1].patches[0].id))   # T-REC-P.501-200109-S!Err1
 ```
 
 The address is written as the ITU writes it, and the sloppy spellings work
 as well: `p501`, `P.501` and `rec p 501` are the same recommendation, and
-the sector is the ITU-T unless the address names another one. The guide to
-the publications describes the editions, the patches and the archives.
+the sector is the ITU-T unless the address names another one.
+
+`download_component` downloads one component by **the address of the
+component** — an edition or a patch of it: an erratum, an amendment, a
+corrigendum, an appendix, an implementer's guide. The address is the id of
+the page of the component, `T-REC-P.501-200109-S!Err1`, whatever the case of
+its letters; the address of a recommendation alone is refused with
+`UnknownEntityError`. The format and the language default to the
+configuration; when the component is not published in the asked format, the
+publication the catalogue offers in that language is downloaded instead. An
+archive of documents is unpacked and the directory is returned;
+`output_file` delivers a single file only — an unpacked publication is
+returned from the cache. It raises `FileNotFoundError` when no publication in
+that language is offered, and `InvalidDocumentError` as `download_publication`
+does. The guide to the publications describes the editions, the patches and
+the archives.
 
 ### The test signals
 
