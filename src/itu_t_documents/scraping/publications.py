@@ -25,7 +25,7 @@ from itu_t_documents.models.publication_enums import (
     PublicationStatus,
     Sector,
 )
-from itu_t_documents.models.publication_ids import ComponentId, RecommendationId
+from itu_t_documents.models.publication_ids import NUMBER_PATTERN, PATCH_PATTERN, ComponentId, RecommendationId
 from itu_t_documents.models.publications import Component, Rendition
 from itu_t_documents.scraping.pages import clean_text, parse_page, scraping_error
 from itu_t_documents.scraping.publication_tables import (
@@ -50,17 +50,21 @@ CATALOGUE_URL = "https://www.itu.int/rec/recommendation.asp"
 #: The link of a series of the catalogue.
 _SERIES_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3})\b")
 
-#: The link of a recommendation of a series.
-_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|\d+))\b")
+#: The link of a recommendation of a series. The patterns of the number and
+#: of the patch are those of the ids, so that a page is read as an id is.
+_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\." + NUMBER_PATTERN + r")\b", re.IGNORECASE)
 
 #: The link of a component of a recommendation.
 _COMPONENT_RE = re.compile(
-    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|\d+)(?:-\d+)?-\d{6}-[A-Z]"
-    r"(?:!(?:Err|Amd|Cor)\d+)?)\b"
+    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\." + NUMBER_PATTERN + r"(?:-\d+)?-\d{6}-[A-Z](?:" + PATCH_PATTERN + r")?)\b",
+    re.IGNORECASE,
 )
 
 #: The title of a component: its name and its title.
-_TITLE_RE = re.compile(r"^\s*[A-Za-z0-9.\-]+(?:\s*\([^)]*\))?\s*:\s*(?P<title>.+)$", re.MULTILINE)
+_TITLE_RE = re.compile(
+    r"^\s*[A-Za-z]+\.[A-Za-z0-9.\-]+(?:[ \-]+(?:Annex|Appendix|Implementers?'? Guide)[ \-]*[IVX0-9]+)?(?:\s*\([^)]*\))?\s*:\s*(?P<title>.+)$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 #: The languages the catalogue names, with the code of the ITU.
 _LANGUAGES: dict[str, str] = {
@@ -169,13 +173,19 @@ def parse_components(page_html: str, recommendation: RecommendationId) -> list[C
     page = _page(page_html, f"the components of {recommendation}")
     components: list[Component] = []
     for key, cell, following in rows_with_link(page, _COMPONENT_RE):
+        identifier = ComponentId.parse(key)
+        if identifier.recommendation != recommendation:
+            # A page may list the components of another recommendation as
+            # well: the page of an implementer's guide also names the
+            # editions of the recommendation it belongs to.
+            continue
         link = cell.find("a")
         label = cell_text(link) if link is not None else ""
         status_cell = following.getnext()
         status = PublicationStatus.parse(cell_text(status_cell)) if status_cell is not None else None
         components.append(
             Component(
-                id=ComponentId.parse(key),
+                id=identifier,
                 label=label,
                 title=cell_text(following),
                 status=status or PublicationStatus.SUPERSEDED,

@@ -45,6 +45,7 @@ PUBLICATION_PAGES: dict[str, str] = {
     "T-REC-P.1100": "publication_recommendation_p1100.html",
     "T-REC-P.1100-201901-S": "publication_component_p1100.html",
     "T-REC-P.1100-202510-I": "publication_component_p1100_2025.html",
+    "T-REC-P.Imp863": "publication_recommendation_pimp863.html",
     "T-REC-P.501-201201-S": "publication_component_p501_2012.html",
     "T-REC-P.501-201207-S!Amd1": "publication_component_p501_amd1_2012.html",
     "T-REC-P.501-199608-S": "publication_component_p501_1996.html",

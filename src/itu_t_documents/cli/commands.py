@@ -207,9 +207,10 @@ def recommendation(
     """Show the editions of a recommendation and the patches that belong to them.
 
     The editions are listed from the oldest to the newest one; the last is
-    the edition in force. The patches of an edition — the errata, the
-    amendments and the corrigenda — are listed under it. With a package, the
-    renditions of that edition are listed as well.
+    the edition in force. The patches of an edition - the errata, the
+    amendments, the corrigenda and the other components published with it -
+    are listed under it. With a package, the renditions of that edition are
+    listed as well.
     """
     with ItuDocuments() as api:
         packages = api.recommendation_packages(address)

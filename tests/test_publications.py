@@ -30,6 +30,8 @@ from itu_t_documents.models.publications import Component, Rendition, parse_labe
         ("t-rec-p.501", "P", "501", Sector.T),
         ("T-REC-P.501", "P", "501", Sector.T),
         ("trecp501", "P", "501", Sector.T),
+        ("t.rec.p.501", "P", "501", Sector.T),
+        ("P..501", "P", "501", Sector.T),
         ("r-p.501", "P", "501", Sector.R),
         ("r-rec-p.501", "P", "501", Sector.R),
         ("R-BT.500", "BT", "500", Sector.R),
@@ -115,6 +117,155 @@ def test_component_id_that_names_nothing_is_refused() -> None:
         ComponentId.parse("T-REC-P.501")
 
 
+@pytest.mark.parametrize(
+    ("address", "series", "number"),
+    [
+        ("G.711.1", "G", "711.1"),
+        ("g711.1", "G", "711.1"),
+        ("T-REC-G.107.2", "G", "107.2"),
+        ("P.Imp863", "P", "Imp863"),
+        ("p.imp863", "P", "Imp863"),
+        ("P.Imp.863", "P", "Imp863"),
+    ],
+)
+def test_recommendation_address_of_a_part_or_a_guide(address: str, series: str, number: str) -> None:
+    """A number that names a part or an implementer's guide is read as the ITU writes it."""
+    identifier = RecommendationId.parse(address)
+
+    assert identifier.number == number
+    assert str(identifier) == f"T-REC-{series}.{number}"
+
+
+def test_a_guide_written_with_a_dot_is_read() -> None:
+    """A dot after the prefix of a guide or a supplement is a separator, as the other dots are."""
+    assert str(RecommendationId.parse("P.Imp.863")) == "T-REC-P.Imp863"
+    assert str(RecommendationId.parse("L.Sup.4")) == "T-REC-L.Sup4"
+
+
+def test_component_id_of_a_part_of_a_recommendation() -> None:
+    """An edition of a part of a recommendation is read from its id."""
+    identifier = ComponentId.parse("T-REC-G.711.1-201209-I")
+
+    assert identifier.recommendation.number == "711.1"
+    assert str(identifier) == "T-REC-G.711.1-201209-I"
+
+
+def test_component_id_of_a_guide() -> None:
+    """A component the ITU publishes beside an edition is read from its id."""
+    identifier = ComponentId.parse("T-REC-P.Imp863-201601-S!Oth1")
+
+    assert identifier.recommendation.number == "Imp863"
+    assert identifier.kind is ComponentKind.OTHER
+    assert identifier.ordinal == 1
+    assert identifier.is_patch
+    assert str(identifier) == "T-REC-P.Imp863-201601-S!Oth1"
+
+
+def test_component_id_of_a_guide_with_a_roman_ordinal() -> None:
+    """An ordinal in Roman numerals is read and written back as the ITU writes it."""
+    identifier = ComponentId.parse("T-REC-P.Imp863-201111-S!OthII")
+
+    assert identifier.kind is ComponentKind.OTHER
+    assert identifier.ordinal == 2
+    assert str(identifier) == "T-REC-P.Imp863-201111-S!OthII"
+
+
+def test_component_id_of_an_appendix_is_not_an_edition() -> None:
+    """An appendix keeps its letter in the id, so that it does not take the place of the edition."""
+    identifier = ComponentId.parse("T-REC-G.722.2-200201-I!App1")
+
+    assert identifier.kind is ComponentKind.OTHER
+    assert identifier.is_patch
+    assert str(identifier) == "T-REC-G.722.2-200201-I!App1"
+
+
+def test_component_id_of_a_patch_of_unknown_letters() -> None:
+    """A patch whose letters the ITU did not define is another component."""
+    identifier = ComponentId.parse("T-REC-P.501-201906-I!Xyz3")
+
+    assert identifier.kind is ComponentKind.OTHER
+    assert str(identifier) == "T-REC-P.501-201906-I!Xyz3"
+
+
+@pytest.mark.parametrize(
+    "written",
+    ["T-REC-P.501-201109-S!Err1", "T-REC-G.722.2-200301-I!App1", "T-REC-P.Imp863-201111-S!OthII"],
+)
+def test_component_id_does_not_depend_on_the_case_it_was_written_in(written: str) -> None:
+    """The letters of a patch are one id whatever their case: the id is the key of the cache."""
+    identifier = ComponentId.parse(written)
+
+    assert ComponentId.parse(written.lower()) == identifier
+    assert str(ComponentId.parse(written.lower())) == written
+    assert len({identifier, ComponentId.parse(written.lower())}) == 1
+
+
+def test_a_built_id_is_the_parsed_id() -> None:
+    """An id built from its kind and its ordinal is the id that was parsed."""
+    parsed = ComponentId.parse("T-REC-P.501-201109-S!Err1")
+    built = ComponentId(recommendation=RecommendationId(series="P", number="501"), year=2011, month=9, status_letter="S", kind=ComponentKind.ERRATUM, ordinal=1)
+
+    assert built == parsed
+    assert built.patch == "Err1"
+
+
+def test_an_edition_has_no_patch() -> None:
+    """An edition never carries the letters of a patch."""
+    identifier = ComponentId(
+        recommendation=RecommendationId(series="P", number="501"),
+        year=2011,
+        month=9,
+        status_letter="S",
+        kind=ComponentKind.EDITION,
+        patch="Err1",
+    )
+
+    assert identifier.patch == ""
+    assert str(identifier) == "T-REC-P.501-201109-S"
+
+
+@pytest.mark.parametrize("ordinal", ["IIII", "Viv", "XiVx", "Ivi", "Vv"])
+def test_an_ordinal_in_roman_numerals_that_is_no_numeral_is_refused(ordinal: str) -> None:
+    """Only the numerals the ITU writes are read; the rest is not an id."""
+    with pytest.raises(UnknownEntityError):
+        ComponentId.parse(f"T-REC-P.501-201109-S!Oth{ordinal}")
+
+
+def test_a_very_long_patch_is_refused_at_once() -> None:
+    """A long input is refused before it costs a search."""
+    with pytest.raises(UnknownEntityError):
+        ComponentId.parse("T-REC-P.501-201109-S!" + "i" * 16000)
+
+
+@pytest.mark.parametrize(
+    ("kind", "ordinal", "written"),
+    [
+        (ComponentKind.AMENDMENT, 1, "Amd1"),
+        (ComponentKind.OTHER, 2, "Oth2"),
+    ],
+)
+def test_component_id_built_from_its_kind_and_ordinal(kind: ComponentKind, ordinal: int, written: str) -> None:
+    """An id that was built rather than parsed is written from its kind and ordinal."""
+    identifier = ComponentId(
+        recommendation=RecommendationId(series="P", number="501"),
+        year=2004,
+        month=5,
+        status_letter="S",
+        kind=kind,
+        ordinal=ordinal,
+    )
+
+    assert str(identifier) == f"T-REC-P.501-200405-S!{written}"
+
+
+def test_label_of_a_patch_of_a_part_names_the_year_of_its_base() -> None:
+    """The label of a patch of a part of a recommendation names the year of its base."""
+    label = parse_label("G.711.1 (2008) Amendment 1 (11/08)")
+
+    assert label.base_year == 2008
+    assert label.ordinal == 1
+
+
 def test_label_of_a_patch_names_the_year_of_its_base() -> None:
     """The label of a patch names the year of its base."""
     label = parse_label("P.501 (2012) Amendment 1 (07/12)")
@@ -128,6 +279,29 @@ def test_label_of_an_edition_names_no_base() -> None:
     label = parse_label("P.501 (01/12)")
 
     assert label.base_year is None
+
+
+def test_label_of_an_annex_names_no_base() -> None:
+    """An annex or an appendix names its letter and its month, but no year of a base."""
+    for label in ("G.722.2 Annex A (01/02)", "G.722.2 Appendix I (01/02)"):
+        assert parse_label(label).base_year is None
+
+
+def test_label_of_a_patch_of_an_annex_names_the_year_of_its_base() -> None:
+    """An erratum of an annex names the year of its base after the letter of the annex."""
+    for label in ("G.722.2 Annex B (2002) Erratum 1 (07/03)", "G.722.2 Appendix I (2002) Amendment 1 (07/03)"):
+        parsed = parse_label(label)
+
+        assert parsed.base_year == 2002
+        assert parsed.ordinal == 1
+
+
+def test_label_of_a_patch_of_an_annex_names_no_base() -> None:
+    """A corrigendum of an annex written with the base in the group of the edition names it."""
+    parsed = parse_label("G.722.2 (2003) Annex C Corrigendum 1 (08/18)")
+
+    assert parsed.base_year == 2003
+    assert parsed.ordinal == 1
 
 
 def test_label_that_is_no_label_is_read_as_empty() -> None:

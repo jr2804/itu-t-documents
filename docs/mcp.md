@@ -127,9 +127,10 @@ prolific sources.
 The recommendations of the ITU-T and the ITU-R are read as well. They are
 addressed as the ITU writes them — `P.501`, `R-BT.500` — and the sloppy
 spellings work as well. The editions of a recommendation are returned as
-*packages*: an edition and the patches — the errata, the amendments and the
-corrigenda — that belong to it. The last package holds the edition in
-force.
+*packages*: an edition and the patches — the errata, the amendments, the
+corrigenda and the other components the ITU published with it, an appendix
+or an implementer's guide — that belong to it. The last package holds the
+edition in force.
 
 The guide to the publications describes the editions, the patches and the
 archives the ITU publishes a recommendation in.
