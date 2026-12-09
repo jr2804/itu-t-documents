@@ -41,13 +41,16 @@ class ComponentKind(StrEnum):
     """The kind of a component of a recommendation.
 
     An edition is the recommendation itself; a patch is a change of it — an
-    erratum, an amendment or a corrigendum.
+    erratum, an amendment or a corrigendum. ``OTHER`` is a component the ITU
+    publishes beside an edition under letters of its own, an appendix
+    (``!App1``) or an implementer's guide (``!Oth1``, ``!OthII``) for example.
     """
 
     EDITION = "EDITION"
     ERRATUM = "ERRATUM"
     AMENDMENT = "AMENDMENT"
     CORRIGENDUM = "CORRIGENDUM"
+    OTHER = "OTHER"
 
 
 class PublicationFormat(StrEnum):
@@ -138,6 +141,7 @@ PATCH_LETTERS: dict[str, ComponentKind] = {
     "ERR": ComponentKind.ERRATUM,
     "AMD": ComponentKind.AMENDMENT,
     "COR": ComponentKind.CORRIGENDUM,
+    "OTH": ComponentKind.OTHER,
 }
 
 #: The letters the ITU uses for the kinds of a patch, the other way round.
@@ -145,6 +149,7 @@ PATCH_LETTERS_INVERSE: dict[ComponentKind, str] = {
     ComponentKind.ERRATUM: "Err",
     ComponentKind.AMENDMENT: "Amd",
     ComponentKind.CORRIGENDUM: "Cor",
+    ComponentKind.OTHER: "Oth",
 }
 
 

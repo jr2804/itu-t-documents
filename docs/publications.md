@@ -13,8 +13,10 @@ them does not answer at the moment — see
 
 A recommendation is not one document but a series of them. The ITU approves
 an edition, and it publishes **patches** of an edition: errata, amendments
-and corrigenda. A user who asks for an edition means the edition together
-with its patches, and the package calls that a **package**.
+and corrigenda. A few editions carry another component under letters of its
+own, an appendix or an implementer's guide. A user who asks for an edition
+means the edition together with its patches, and the package calls that a
+**package**.
 
 | Component | What it is |
 |-----------|------------|
@@ -22,6 +24,7 @@ with its patches, and the package calls that a **package**.
 | Erratum | A correction of an edition, e.g. `P.501 (2000) Erratum 1 (09/01)` |
 | Amendment | An addition to an edition, e.g. `P.501 (2012) Amendment 1 (07/12)` |
 | Corrigendum | A correction of the text of an edition |
+| Other | A component the ITU publishes with an edition under letters of its own, e.g. `G.722.2 Appendix I (01/02)` or the implementer's guide `P.Imp863 (01/16)` |
 
 The edition in force is the one that was approved last and was not
 superseded. The ITU publishes it under a new edition from time to time — a
@@ -37,6 +40,7 @@ as well:
 | `P.501`, `p501`, `P 501`, `rec p 501`, `t-rec-p.501` | the recommendation P.501 of the ITU-T |
 | `R-P.501`, `R-BT.500` | the recommendation P.501 or BT.500 of the ITU-R |
 | `L.Sup4` | the supplement 4 of the series L |
+| `G.711.1`, `P.Imp863` | a part of a recommendation, or an implementer's guide, that the ITU publishes under a number of its own |
 
 The sector is **the ITU-T unless the address names another one**, because
 the letters of the two sectors overlap: `S.500` is a recommendation of the
@@ -101,7 +105,7 @@ The options:
 | `--package` | The position of the edition: `0` is the oldest, `-1` the newest | the edition in force |
 | `--format` | `PDF`, `EPUB`, `WORD` or `ZIP` | the format of the configuration, `PDF` |
 | `--language` | `E`, `F`, `S`, `A`, `C` or `R` | the language of the configuration, `E` |
-| `--with-patches` | The errata, the amendments and the corrigenda of the edition are downloaded as well | off |
+| `--with-patches` | The patches of the edition are downloaded as well: the errata, the amendments, the corrigenda and the other components of the edition | off |
 | `--output-file`, `-o` | A path to write the publication to | the file cache |
 
 The defaults of the format and the language are settings of the package:

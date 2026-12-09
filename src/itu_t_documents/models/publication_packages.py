@@ -1,10 +1,12 @@
 """The packages of the editions of a recommendation.
 
 An edition of a recommendation is not one document: the ITU published
-errata, amendments and corrigenda that belong to it, and a user who asks
-for an edition means the edition together with its patches. This module
-holds the package and the rule that groups the components of a
-recommendation into the packages of its editions.
+errata, amendments and corrigenda that belong to it, and now and then
+another component under letters of its own, an appendix or an
+implementer's guide. A user who asks for an edition means the edition
+together with its patches. This module holds the package and the rule
+that groups the components of a recommendation into the packages of its
+editions.
 """
 
 from __future__ import annotations
@@ -25,8 +27,9 @@ class EditionPackage(BaseModel):
     """An edition of a recommendation and the patches that belong to it.
 
     The patches are the errata, the amendments and the corrigenda that the
-    ITU published for that edition, in the order of their approval — they
-    are applied one after the other.
+    ITU published for that edition, in the order of their approval - they
+    are applied one after the other - and the other components it
+    published with that edition under letters of their own.
     """
 
     model_config = ConfigDict(frozen=True)

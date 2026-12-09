@@ -11,7 +11,7 @@ from itu_t_documents.api import ItuDocuments
 from itu_t_documents.config.settings import Settings
 from itu_t_documents.errors import AccessDeniedError, InvalidDocumentError, UnknownEntityError
 from itu_t_documents.models.enums import DocLanguage
-from itu_t_documents.models.publication_enums import PublicationFormat, PublicationStatus, Sector
+from itu_t_documents.models.publication_enums import ComponentKind, PublicationFormat, PublicationStatus, Sector
 from itu_t_documents.models.publication_ids import ComponentId
 from itu_t_documents.models.publication_packages import EditionPackage
 from itu_t_documents.models.publications import Component
@@ -45,6 +45,27 @@ def test_the_packages_of_a_recommendation_are_listed(api: ItuDocuments) -> None:
         "P.501 (2000) Erratum 1 (09/01)",
         "P.501 (2000) Amendment 1 (05/04)",
     ]
+
+
+def test_the_implementers_guide_of_a_recommendation_is_listed_with_its_guides(api: ItuDocuments) -> None:
+    """The guides the ITU publishes with an edition of an implementer's guide are the patches of that edition."""
+    packages = api.recommendation_packages("P.Imp863")
+
+    assert [str(package.base.id) for package in packages] == [
+        "T-REC-P.Imp863-201111-S",
+        "T-REC-P.Imp863-201805-I",
+        "T-REC-P.Imp863-201912-I",
+        "T-REC-P.Imp863-202206-S",
+    ]
+    assert [(str(patch.id), patch.label) for patch in packages[0].patches] == [
+        ("T-REC-P.Imp863-201111-S!OthII", "P.Imp863 (11/2011)"),
+        ("T-REC-P.Imp863-201601-S!Oth1", "P.Imp863 (01/16)"),
+        ("T-REC-P.Imp863-201601-S!Oth2", "P.Imp863 (01/16)"),
+        ("T-REC-P.Imp863-201601-S!Oth3", "P.Imp863 (01/16)"),
+        ("T-REC-P.Imp863-201601-S!Oth4", "P.Imp863 (01/16)"),
+    ]
+    assert all(patch.kind is ComponentKind.OTHER for patch in packages[0].patches)
+    assert packages[1:] == [EditionPackage(base=package.base) for package in packages[1:]]
 
 
 def test_the_packages_are_addressed_by_their_position(api: ItuDocuments) -> None:

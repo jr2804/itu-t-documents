@@ -38,6 +38,10 @@ The series of the ITU-R carry two or three letters, the series of the ITU-T
 one. The sector letter and the series letter are therefore not the same
 thing: `T-REC-T.800` is a recommendation of the series T of the ITU-T.
 
+A number may name a part of its own (`G.711.1`) or an implementer's guide
+(`P.Imp863`). Both are addresses of their own, written as the ITU writes
+them.
+
 ### The identifiers
 
 An edition carries the month of its approval and a letter:
@@ -48,11 +52,17 @@ R-REC-BT.500-15-202305-I      an edition of the ITU-R, with its version
 T-REC-P.501-200109-S!Err1     an erratum of an edition
 T-REC-P.501-201410-S!Amd2     the second amendment of an edition
 T-REC-P.501-202607-T!Cor1     a corrigendum of an edition
+T-REC-G.711.1-201209-I         an edition of a part of a recommendation
+T-REC-G.722.2-200201-I!App1   an appendix of an edition
+T-REC-P.Imp863-201601-S!Oth1  an implementer's guide, published with an edition
 ```
 
 The kinds of a patch are `Err` (erratum), `Amd` (amendment) and `Cor`
-(corrigendum). The letter after the month is not the status of the
-component: the corrigendum of P.501 carries a `T` and is superseded.
+(corrigendum). A component under other letters is a patch as well: `App`
+is an appendix, `Oth` another one, an implementer's guide for example; an
+ordinal may be written in Roman numerals (`!OthII`). The letter after the
+month is not the status of the component: the corrigendum of P.501 carries
+a `T` and is superseded.
 
 ## The order of the catalogue
 

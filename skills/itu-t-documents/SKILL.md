@@ -135,8 +135,9 @@ with ItuDocuments() as api:
 - The study groups, the working groups and the questions change from study
   period to study period. Read them from the catalogue, never hard code them.
 - A recommendation is a series of editions, and an edition carries the
-  errata, amendments and corrigenda that belong to it. `recommendation` lists
-  the editions and their patches, the last one being the edition in force.
+  errata, amendments and corrigenda that belong to it, now and then an
+  appendix or an implementer's guide. `recommendation` lists the editions
+  and their patches, the last one being the edition in force.
 - Everything already seen is answerable without a login: the metadata store and
   the file cache are the sources of truth for cached data.
 - The test signals of the ITU-T are public: `test-signals`, `test-signal`,

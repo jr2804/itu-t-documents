@@ -1,8 +1,9 @@
 """The tools that read and download the publications of the ITU.
 
 The publications are the recommendations of the ITU-T and the ITU-R, their
-supplements and the patches — the errata, the amendments and the
-corrigenda — that belong to an edition of them.
+supplements and the patches - the errata, the amendments, the corrigenda
+and the other components published with them - that belong to an edition
+of them.
 """
 
 from __future__ import annotations

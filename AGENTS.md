@@ -140,9 +140,10 @@ _Always-injected_ — keep minimal. Everything else → `.agents/` files.
   publications application of the ITU. The catalogue is the plan and the
   bytes are the truth: a download that is an archive of documents is
   unpacked, and an archive that is the document — a Word file, an EPUB — is
-  not. An edition carries its errata, amendments and corrigenda; the
-  catalogue does not list them in the order of time, and a year may hold
-  several editions of a recommendation.
+  not. An edition carries its errata, amendments and corrigenda, and some
+  an appendix or an implementer's guide under letters of their own (`!App1`,
+  `!Oth1`); the catalogue does not list them in the order of time, and a
+  year may hold several editions of a recommendation.
 - The test signals of the ITU-T — speech, images, videos, vectors — are
   public: their listings and files need no TIES account. A listing is read
   once per signal and kept; a file is downloaded once and answered from the

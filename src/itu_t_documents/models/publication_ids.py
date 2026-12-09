@@ -4,14 +4,18 @@ The ITU addresses a publication by a string that names the sector, the
 series and the number — ``T-REC-L.1000`` for a recommendation of the ITU-T,
 ``R-REC-BT.500`` for one of the ITU-R. An *edition* of a recommendation
 carries the month of its approval and a letter: ``T-REC-L.1000-201907-I``.
-A *patch* — an erratum, an amendment or a corrigendum — carries its kind
-and its number after a bang: ``T-REC-P.501-200109-S!Err1``.
+A *patch* — an erratum, an amendment, a corrigendum, or another component the
+ITU publishes beside an edition — carries its kind and its number after a
+bang: ``T-REC-P.501-200109-S!Err1``, ``T-REC-P.Imp863-201601-S!Oth1`` — an
+implementer's guide is such a component.
 
 The parsers accept what a user writes. ``p501``, ``P.501``, ``P 501``,
 ``rec p 501`` and ``t-rec-p.501`` are the same recommendation, and the
 sector is the ITU-T unless the address names another one — the letters of
 the two sectors overlap, so ``S.500`` is a recommendation of the ITU-T and
-``R-S.500`` one of the ITU-R.
+``R-S.500`` one of the ITU-R. A number may name a part of its own
+(``G.722.2``) or an implementer's guide (``P.Imp863``); both are read as
+the ITU writes them.
 """
 
 from __future__ import annotations
@@ -36,7 +40,8 @@ __all__ = [
 
 #: An address as a user writes it. The sector is only read when it is named
 #: with a separator or with the word "rec", so that "t800" stays the
-#: recommendation T.800 of the ITU-T.
+#: recommendation T.800 of the ITU-T. The dot between the series and the
+#: number is optional, the dots *inside* a number are not.
 _ADDRESS_RE = re.compile(
     r"^(?:"
     r"(?P<sector>[trd])[-_ ]?rec[-_ ]?"
@@ -44,17 +49,24 @@ _ADDRESS_RE = re.compile(
     r"|rec[-_ ]?"
     r")?"
     r"(?P<series>[a-z]{1,3})"
-    r"(?P<number>sup\d+|\d+)$"
+    r"\.?"
+    r"(?P<number>imp\d+(?:\.\d+)*|sup\d+(?:\.\d+)*|\d+(?:\.\d+)*)$"
 )
 
-#: The id of a component as the ITU writes it.
+#: The id of a component as the ITU writes it. The letters of a patch are
+#: read reluctantly, so that ``OthII`` is the kind ``Oth`` and the ordinal
+#: ``II``.
 _COMPONENT_RE = re.compile(
-    r"^(?P<sector>[trd])-rec-(?P<series>[a-z]{1,3})\.(?P<number>sup\d+|\d+)"
+    r"^(?P<sector>[trd])-rec-(?P<series>[a-z]{1,3})\."
+    r"(?P<number>imp\d+(?:\.\d+)*|sup\d+(?:\.\d+)*|\d+(?:\.\d+)*)"
     r"(?:-(?P<version>\d+))?"
     r"-(?P<month>\d{6})-(?P<status>[a-z])"
-    r"(?:!(?P<patch>[a-z]+)(?P<ordinal>\d+))?$",
+    r"(?:!(?P<patch>[a-z]+?)(?P<ordinal>\d+|[ivx]+))?$",
     re.IGNORECASE,
 )
+
+#: The numerals the ITU writes the ordinal of some patches with, e.g. ``!OthII``.
+_ROMAN = {"i": 1, "v": 5, "x": 10}
 
 
 class RecommendationId(BaseModel):
@@ -62,7 +74,8 @@ class RecommendationId(BaseModel):
 
     The recommendation is addressed by the sector, the series and the
     number — ``T-REC-L.1000``, ``R-REC-BT.500``, ``T-REC-L.Sup4`` for a
-    supplement.
+    supplement, ``T-REC-G.722.2`` and ``T-REC-P.Imp863`` for the parts and
+    the guides the ITU publishes under a number of their own.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -98,11 +111,7 @@ class RecommendationId(BaseModel):
         match = _ADDRESS_RE.match(_normalise(address))
         if match is None:
             raise UnknownEntityError(f"'{address}' is not the address of a recommendation")
-        number = match["number"]
-        kind = PublicationKind.RECOMMENDATION
-        if number.lower().startswith("sup"):
-            kind = PublicationKind.SUPPLEMENT
-            number = number[3:]
+        number, kind = _number(match["number"])
         sector = match["sector"] or match["sector_only"]
         return cls(
             sector=Sector(sector.upper()) if sector else Sector.T,
@@ -130,6 +139,12 @@ class ComponentId(BaseModel):
     status_letter: str = Field(min_length=1, max_length=1)
     kind: ComponentKind = ComponentKind.EDITION
     ordinal: int = 0
+    patch: str = ""
+    """The patch as the ITU writes it after the bang, e.g. ``Amd1`` or ``OthII``.
+
+    It is empty for an edition, and for a patch that was built from its kind
+    and its ordinal: the id is then written from those.
+    """
 
     @property
     def is_patch(self) -> bool:
@@ -149,7 +164,9 @@ class ComponentId(BaseModel):
         parts.append(f"{self.year:04d}{self.month:02d}")
         parts.append(self.status_letter)
         identifier = "-".join(parts)
-        if self.is_patch:
+        if self.patch:
+            identifier += f"!{self.patch}"
+        elif self.is_patch:
             identifier += f"!{PATCH_LETTERS_INVERSE[self.kind]}{self.ordinal}"
         return identifier
 
@@ -169,20 +186,21 @@ class ComponentId(BaseModel):
         match = _COMPONENT_RE.match(identifier.strip())
         if match is None:
             raise UnknownEntityError(f"'{identifier}' is not the id of a publication")
-        patch = match["patch"]
+        patch = ""
         kind = ComponentKind.EDITION
         ordinal = 0
-        if patch is not None:
-            kind = PATCH_LETTERS.get(patch.upper(), ComponentKind.EDITION)
-            ordinal = int(match["ordinal"])
+        if match["patch"] is not None:
+            patch = f"{match['patch']}{match['ordinal']}"
+            kind = PATCH_LETTERS.get(match["patch"].upper(), ComponentKind.OTHER)
+            ordinal = _ordinal(match["ordinal"])
         month = int(match["month"])
-        number = match["number"]
+        number, publication_kind = _number(match["number"])
         return cls(
             recommendation=RecommendationId(
                 sector=Sector(match["sector"].upper()),
                 series=match["series"].upper(),
-                number=number[3:] if number.lower().startswith("sup") else number,
-                kind=PublicationKind.SUPPLEMENT if number.lower().startswith("sup") else PublicationKind.RECOMMENDATION,
+                number=number,
+                kind=publication_kind,
             ),
             version=int(match["version"]) if match["version"] else None,
             year=month // 100,
@@ -190,9 +208,37 @@ class ComponentId(BaseModel):
             status_letter=match["status"].upper(),
             kind=kind,
             ordinal=ordinal,
+            patch=patch,
         )
 
 
+def _number(raw: str) -> tuple[str, PublicationKind]:
+    """Return the number of a recommendation as the ITU writes it, and its kind."""
+    lowered = raw.lower()
+    if lowered.startswith("sup"):
+        return raw[3:], PublicationKind.SUPPLEMENT
+    if lowered.startswith("imp"):
+        return f"Imp{raw[3:]}", PublicationKind.RECOMMENDATION
+    return raw, PublicationKind.RECOMMENDATION
+
+
+def _ordinal(text: str) -> int:
+    """Return the ordinal of a patch, written in digits or in Roman numerals."""
+    if text.isdigit():
+        return int(text)
+    values = [_ROMAN[char] for char in text.lower()]
+    total = 0
+    for index, value in enumerate(values):
+        following = values[index + 1] if index + 1 < len(values) else 0
+        total += -value if value < following else value
+    return total
+
+
 def _normalise(address: str) -> str:
-    """Reduce an address to the letters and digits the parsers work on."""
-    return re.sub(r"[\s._]", "", address.strip().lower())
+    """Reduce an address to the letters, the digits and the dots the parsers work on.
+
+    A dot is kept only where a digit follows it: the dots that only separate
+    the parts of an address are dropped, the ones inside a number are not.
+    """
+    address = re.sub(r"[\s_]", "", address.strip().lower())
+    return re.sub(r"\.(?!\d)", "", address)

@@ -96,7 +96,8 @@ with ItuDocuments() as api:
 ## The publications
 
 The recommendations of the ITU-T and the ITU-R, their editions and the
-errata, amendments and corrigenda that belong to them:
+errata, amendments and corrigenda that belong to them, with an appendix or
+an implementer's guide now and then:
 
 | Method | What it does |
 | ------ | ------------ |

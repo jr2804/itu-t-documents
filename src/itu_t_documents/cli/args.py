@@ -204,6 +204,6 @@ WithPatches = Annotated[
     bool,
     Parameter(
         name="--with-patches",
-        help="Download the errata, the amendments and the corrigenda of the edition as well",
+        help="Download the patches of the edition as well: errata, amendments, corrigenda, an appendix, an implementer's guide",
     ),
 ]

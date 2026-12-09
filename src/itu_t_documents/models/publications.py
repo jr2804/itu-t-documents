@@ -1,8 +1,10 @@
 """The publications of the ITU: what the catalogue says about them.
 
 A recommendation of the ITU is not one document but a series of them: the
-editions that were approved over the years, and the patches — errata,
-amendments and corrigenda — that belong to an edition. This module holds
+editions that were approved over the years, and the patches - errata,
+amendments and corrigenda, and what else the ITU publishes with an edition
+under letters of its own, an appendix or an implementer's guide - that
+belong to an edition. This module holds
 what the catalogue says about the components, the renditions they are
 published in, and the grouping of the components into the packages of the
 editions.
@@ -39,7 +41,7 @@ __all__ = [
 #: recommendation and the month of the approval of an edition, the year of
 #: its base and the month of its own approval for a patch.
 _LABEL_RE = re.compile(
-    r"^(?P<name>[A-Za-z]+\.[A-Za-z0-9]+)(?:-(?P<version>\d+))?"
+    r"^(?P<name>[A-Za-z]+\.[A-Za-z0-9]+(?:\.\d+)*)(?:-(?P<version>\d+))?"
     r" \((?P<first>[^)]*)\)"
     r"(?: (?P<kind>Erratum|Amendment|Corrigendum) (?P<ordinal>\d+))?"
     r"(?: \((?P<second>[^)]*)\))?$"

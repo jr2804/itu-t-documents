@@ -50,13 +50,15 @@ CATALOGUE_URL = "https://www.itu.int/rec/recommendation.asp"
 #: The link of a series of the catalogue.
 _SERIES_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3})\b")
 
-#: The link of a recommendation of a series.
-_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|\d+))\b")
+#: The link of a recommendation of a series. A number may name a part of
+#: its own (``G.711.1``) or an implementer's guide (``P.Imp863``).
+_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|Imp\d+|\d+(?:\.\d+)*))\b")
 
-#: The link of a component of a recommendation.
+#: The link of a component of a recommendation. A patch is named by the
+#: letters of its kind and an ordinal in digits or in Roman numerals.
 _COMPONENT_RE = re.compile(
-    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|\d+)(?:-\d+)?-\d{6}-[A-Z]"
-    r"(?:!(?:Err|Amd|Cor)\d+)?)\b"
+    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|Imp\d+|\d+(?:\.\d+)*)(?:-\d+)?-\d{6}-[A-Z]"
+    r"(?:![A-Za-z]+?(?:\d+|[IVX]+))?)\b"
 )
 
 #: The title of a component: its name and its title.
@@ -169,13 +171,19 @@ def parse_components(page_html: str, recommendation: RecommendationId) -> list[C
     page = _page(page_html, f"the components of {recommendation}")
     components: list[Component] = []
     for key, cell, following in rows_with_link(page, _COMPONENT_RE):
+        identifier = ComponentId.parse(key)
+        if identifier.recommendation != recommendation:
+            # A page may list the components of another recommendation as
+            # well: the page of an implementer's guide also names the
+            # editions of the recommendation it belongs to.
+            continue
         link = cell.find("a")
         label = cell_text(link) if link is not None else ""
         status_cell = following.getnext()
         status = PublicationStatus.parse(cell_text(status_cell)) if status_cell is not None else None
         components.append(
             Component(
-                id=ComponentId.parse(key),
+                id=identifier,
                 label=label,
                 title=cell_text(following),
                 status=status or PublicationStatus.SUPERSEDED,

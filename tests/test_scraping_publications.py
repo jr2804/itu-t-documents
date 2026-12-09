@@ -185,6 +185,17 @@ def test_the_summary_of_a_component_is_read() -> None:
     assert component.renditions == []
 
 
+def test_the_components_of_an_implementers_guide_are_read() -> None:
+    """The page of an implementer's guide names its components, and only its own."""
+    components = parse_components(fixture("publication_recommendation_pimp863.html"), RecommendationId.parse("P.Imp863"))
+
+    keys = [str(component.id) for component in components]
+    assert "T-REC-P.Imp863-201601-S!Oth1" in keys
+    assert "T-REC-P.Imp863-201111-S!OthII" in keys
+    assert "T-REC-P.Imp863-201912-I" in keys
+    assert all(component.id.recommendation.number == "Imp863" for component in components)
+
+
 def fixture(name: str) -> str:
     """Return the recorded page of the ITU."""
     return (FIXTURES / name).read_text(encoding="utf-8")

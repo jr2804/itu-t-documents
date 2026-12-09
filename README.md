@@ -42,9 +42,10 @@ the second question about a meeting is answered without a request to
   downloaded documents on disk.
 - **Three interfaces** — one command line tool, one Python API and one MCP
   server for AI agents, all on top of the same caches.
-- **The recommendations** — the recommendations of the ITU-T and the ITU-R,
-  their editions and the errata, amendments and corrigenda that belong to
-  them, in force and superseded.
+- **The recommendations** - the recommendations of the ITU-T and the ITU-R,
+  their editions and the patches that belong to them - errata, amendments,
+  corrigenda, an appendix or an implementer's guide - in force and
+  superseded.
 - **The test signals** — the speech, image, video and vector files the
   recommendations test with, listed per recommendation and downloaded without
   an account from the public test signal database of the ITU.
@@ -203,7 +204,7 @@ The options:
 | `--language` | `download` | `E`, `F`, `S`, `A`, `C` or `R` | `E` |
 | `--output-file`, `-o` | `download` | a path to write the document to | the file cache |
 | `--package` | `recommendation`, `download-recommendation` | the position of the edition: `0` is the oldest, `-1` the newest | the edition in force |
-| `--with-patches` | `download-recommendation` | download the errata, the amendments and the corrigenda of the edition as well | off |
+| `--with-patches` | `download-recommendation` | download the patches of the edition as well - errata, amendments, corrigenda, an appendix, an implementer's guide | off |
 | `--category` | `test-signals` | the category of the signals: `Voice and audio`, `Still Image`, `Video` or `Other` | every category |
 | `--refresh` | `test-signals`, `test-signal`, `test-signal-files`, `download-test-signal` | read the listing again from the ITU instead of the store | off |
 | `--depth` | `download-test-signal` | how many levels of archives are unpacked: `0` keeps the archive | the depth of the configuration, `1` |
