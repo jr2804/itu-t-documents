@@ -109,6 +109,36 @@ def test_the_edition_in_force_is_downloaded(api: ItuDocuments) -> None:
     assert paths[0].parent.name == "T-REC-P.501-202607-I"
 
 
+def test_a_component_is_downloaded_by_its_address(api: ItuDocuments) -> None:
+    """One erratum is downloaded by the address of the component, whatever the case of its letters."""
+    downloaded = api.download_component("t-rec-p.501-200109-s!err1")
+
+    assert downloaded.is_file()
+    assert downloaded.name == "PDF-E.pdf"
+    assert downloaded.parent.name == "T-REC-P.501-200109-S!Err1"
+
+
+def test_a_component_is_downloaded_with_the_format_and_the_language_asked(api: ItuDocuments, tmp_path: Path) -> None:
+    """A format the ITU publishes as an archive of documents is unpacked."""
+    downloaded = api.download_component("T-REC-P.501-200005-S", file_format=PublicationFormat.ZIP)
+
+    assert downloaded.is_dir()
+    assert downloaded.name == "ZIP-E"
+    assert downloaded.parent.name == "T-REC-P.501-200005-S"
+
+
+def test_a_recommendation_is_no_component(api: ItuDocuments) -> None:
+    """An address that names an edition and not one file is refused with a way out."""
+    with pytest.raises(UnknownEntityError, match="names a recommendation"):
+        api.download_component("P.501")
+
+
+def test_an_address_that_names_no_component_is_refused(api: ItuDocuments) -> None:
+    """An address that names neither a component nor a recommendation is refused as it was read."""
+    with pytest.raises(UnknownEntityError, match="not the id of a publication"):
+        api.download_component("nonsense")
+
+
 def test_the_edition_of_a_position_is_downloaded(api: ItuDocuments) -> None:
     """The download takes the edition of the given position."""
     paths = api.download_publication("P.501", package=0)

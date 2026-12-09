@@ -170,6 +170,13 @@ RecommendationAddress = Annotated[
     ),
 ]
 
+ComponentAddress = Annotated[
+    str,
+    Parameter(
+        help="Address of a component of a recommendation, in single quotes because of the !: 'T-REC-P.501-200109-S!Err1'",
+    ),
+]
+
 PackageIndex = Annotated[
     int | None,
     Parameter(

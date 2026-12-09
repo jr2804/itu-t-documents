@@ -29,6 +29,7 @@ argument (`ITU_T_DOCUMENTS_STUDY_GROUP`, `ITU_T_DOCUMENTS_STUDY_PERIOD`,
 | `download` | Downloads one document. |
 | `recommendation` | Shows the editions of a recommendation and the patches that belong to them. |
 | `download-recommendation` | Downloads one edition of a recommendation. |
+| `download-component` | Downloads one component of a recommendation by its address, e.g. an erratum. |
 | `terms` | Searches the terms and definitions of the ITU. |
 | `auth` | Checks whether the TIES credentials are configured and usable. |
 | `mcp` | Runs the MCP server over stdio. |

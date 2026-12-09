@@ -176,6 +176,75 @@ class PublicationOperations(PublicationHost):
                 continue
         return paths
 
+    def download_component(
+        self,
+        address: str,
+        *,
+        file_format: PublicationFormat | None = None,
+        language: DocLanguage | None = None,
+        output_file: Path | None = None,
+    ) -> Path:
+        """Download one component of a recommendation.
+
+        The component is an edition or a patch of it — an erratum, an
+        amendment, a corrigendum, an appendix, an implementer's guide. A
+        publication that the ITU publishes as an archive of documents is
+        unpacked, and the directory that holds the documents is returned.
+
+        Args:
+            address: The address of the component, e.g.
+                ``T-REC-P.501-200109-S!Err1``.
+            file_format: The requested format. Defaults to the format of the
+                configuration. The catalogue offers another format instead
+                when the component is not published in this one.
+            language: The requested language. Defaults to the language of
+                the configuration.
+            output_file: A path to write the publication to. Defaults to the
+                file cache.
+
+        Returns:
+            The path of the downloaded publication.
+
+        Raises:
+            UnknownEntityError: When the address names no component, or
+                names a recommendation: ``P.501`` names an edition, which is
+                downloaded by :meth:`download_publication`.
+            FileNotFoundError: When the component is not published in the
+                requested format and language.
+            InvalidDocumentError: When the ITU answers with something else
+                than the publication.
+        """
+        identifier = _component(address)
+        return download_publication(
+            self.client,
+            self.store,
+            PublicationCache(self.settings),
+            identifier,
+            file_format=file_format or self.settings.publication_format,
+            language=language or self.settings.publication_language,
+            output_file=output_file,
+            depth=self.settings.extract_depth,
+        )
+
+
+def _component(address: str) -> ComponentId:
+    """Return the component an address names, and refuse an edition."""
+    try:
+        return ComponentId.parse(address)
+    except UnknownEntityError as error:
+        if not _is_recommendation(address):
+            raise
+        raise UnknownEntityError(f"{address} names a recommendation, not one component: name the edition, e.g. T-REC-P.501-202607-I") from error
+
+
+def _is_recommendation(address: str) -> bool:
+    """Whether an address names a recommendation with no component of its own."""
+    try:
+        RecommendationId.parse(address)
+    except UnknownEntityError:
+        return False
+    return True
+
 
 def _select(packages: list[EditionPackage], index: int | None) -> EditionPackage:
     """Return the package of an edition."""

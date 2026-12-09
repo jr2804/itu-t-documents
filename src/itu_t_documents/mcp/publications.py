@@ -90,3 +90,34 @@ def download_recommendation(
             with_patches=with_patches,
         )
     return [str(path_file) for path_file in paths]
+
+
+def download_component(address: str, file_format: str | None = None, language: str | None = None) -> str:
+    """Download one component of a recommendation from the ITU.
+
+    Use this to answer "download this erratum of P.501". The component is an
+    edition or a patch of it — an erratum, an amendment, a corrigendum, an
+    appendix, an implementer's guide — named by the address of the component,
+    never by the address of the recommendation alone. The default is the
+    format and the language of the configuration — the PDF in English. A
+    publication that the ITU publishes as an archive of documents is
+    unpacked, and the path of the directory is returned.
+
+    Args:
+        address: The address of the component, e.g.
+            ``T-REC-P.501-200109-S!Err1``.
+        file_format: The format of the publication: ``PDF``, ``EPUB``,
+            ``WORD`` or ``ZIP``.
+        language: The language of the publication: ``E``, ``F``, ``S``,
+            ``A``, ``C`` or ``R``.
+
+    Returns:
+        The path of the downloaded publication.
+    """
+    with open_api() as api:
+        downloaded = api.download_component(
+            address,
+            file_format=PublicationFormat(file_format.upper()) if file_format else None,
+            language=DocLanguage(language.upper()) if language else None,
+        )
+    return str(downloaded)

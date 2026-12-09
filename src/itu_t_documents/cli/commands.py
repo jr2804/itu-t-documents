@@ -14,7 +14,7 @@ from itu_t_documents.models.publication_packages import EditionPackage
 from itu_t_documents.models.study_periods import StudyPeriod
 from itu_t_documents.urls import DEFAULT_STUDY_GROUP, period_index
 
-__all__ = ["auth", "default", "download_recommendation", "mcp", "recommendation"]
+__all__ = ["auth", "default", "download_component", "download_recommendation", "mcp", "recommendation"]
 
 
 def sync(
@@ -268,6 +268,36 @@ def download_recommendation(
             output_file=Path(output_file) if output_file else None,
             with_patches=with_patches,
         )
+    _print_downloads(paths)
+
+
+def download_component(
+    address: args.ComponentAddress,
+    *,
+    file_format: args.PublicationFileFormat = None,
+    language: args.PublicationLanguage = None,
+    output_file: args.OutputFile = None,
+) -> None:
+    """Download one component of a recommendation from the ITU.
+
+    The component is an edition or a patch of it — an erratum, an amendment,
+    a corrigendum, an appendix, an implementer's guide. Write its address in
+    single quotes, because of the ``!``. The default is the format and the
+    language of the configuration. A publication that the ITU publishes as
+    an archive of documents is unpacked, and the files it holds are listed.
+    """
+    with ItuDocuments() as api:
+        downloaded = api.download_component(
+            address,
+            file_format=file_format,
+            language=language,
+            output_file=Path(output_file) if output_file else None,
+        )
+    _print_downloads([downloaded])
+
+
+def _print_downloads(paths: list[Path]) -> None:
+    """Print the path of every downloaded publication, with the files of a directory."""
     for path_file in paths:
         if path_file.is_dir():
             print(f"{path_file}/")
