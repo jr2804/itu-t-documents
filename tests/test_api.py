@@ -248,7 +248,7 @@ def test_a_listing_page_without_new_documents_ends_the_reading(api: ItuDocuments
     page = (fixtures_dir / "listing_contributions.html").read_text(encoding="utf-8")
 
     class SamePageClient:
-        def get_text(self, url: str) -> str:
+        def get_text(self, url: str, charset: str | None = None) -> str:
             return page
 
         def get_file(self, url: str) -> httpx.Response:

@@ -7,9 +7,12 @@ parameter that identifies the meeting and the document type.
 
 from __future__ import annotations
 
+from urllib.parse import urlencode
+
 from itu_t_documents.models.documents import BASE_URL, LANGUAGE, MEETING_DOC_URL, DocumentRef, MeetingId, detail_url
 from itu_t_documents.models.enums import DocType
 from itu_t_documents.models.study_periods import StudyPeriod
+from itu_t_documents.models.terminology import TermQuery
 
 #: The study group the CLI and the MCP tools use unless one is named.
 DEFAULT_STUDY_GROUP = 12
@@ -24,6 +27,14 @@ PERIOD_INDICES: dict[str, int] = {
     "2025-2028": 18,
     "2029-2032": 19,
 }
+
+
+#: The application of the terms and definitions of the ITU.
+TERMINOLOGY_API_URL = "https://www.itu.int/mws/api/Terms"
+
+
+#: The application of the test signal database of the ITU-T.
+SIGNALS_API_URL = "https://www.itu.int/mws/api/testsignals"
 
 
 def period_index(period: StudyPeriod) -> int:
@@ -168,8 +179,16 @@ def detail_url_for(ref: DocumentRef) -> str:
     return detail_url(ref.document_id)
 
 
-#: The application of the test signal database of the ITU-T.
-SIGNALS_API_URL = "https://www.itu.int/mws/api/testsignals"
+def terms_url(query: TermQuery) -> str:
+    """Return the URL that searches the terms and definitions of the ITU.
+
+    Args:
+        query: The search.
+
+    Returns:
+        The absolute URL of the search.
+    """
+    return f"{TERMINOLOGY_API_URL}/GetTerms?{urlencode(query.parameters())}"
 
 
 def signals_url() -> str:

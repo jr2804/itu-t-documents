@@ -49,6 +49,9 @@ the second question about a meeting is answered without a request to
 - **The test signals** — the speech, image, video and vector files the
   recommendations test with, listed per recommendation and downloaded without
   an account from the public test signal database of the ITU.
+- **The terms and definitions** — the terms and the abbreviations the
+  recommendations define, searched in the public terminology application of
+  the ITU and kept in the local database for a day.
 
 ## Install
 
@@ -181,6 +184,7 @@ itu-t-documents download-test-signal P.501 3
 | `test-signal` | show a test signal and its files |
 | `test-signal-files` | list the files of a test signal, one per line |
 | `download-test-signal` | download a file of a test signal |
+| `terms` | search the terms and definitions of the ITU |
 | `auth` | check whether the TIES credentials are configured and usable |
 | `mcp` | run the MCP server over stdio |
 
@@ -209,6 +213,13 @@ The options:
 | `--refresh` | `test-signals`, `test-signal`, `test-signal-files`, `download-test-signal` | read the listing again from the ITU instead of the store | off |
 | `--depth` | `download-test-signal` | how many levels of archives are unpacked: `0` keeps the archive | the depth of the configuration, `1` |
 | `--output-file`, `-o` | `download-test-signal` | a path to write the archive, or the unpacked directory, to | the file cache |
+| `--sector` | `terms` | the sector to look in: `T`, `R` or `T,R` | `T,R` |
+| `--status` | `terms` | the status of the publications: `1` in force, `0` superseded, `2` both | `1` |
+| `--type` | `terms` | what to look for: `any`, `term` or `abbreviation` | `any` |
+| `--cct` | `terms` | keep only the terms the Coordination Committee for Terminology validated | off |
+| `--exact` | `terms` | the term has to match the text exactly | off |
+| `--from`, `--to` | `terms` | the dates an entry was modified between, `YYYY-MM-DD` | no filter |
+| `--refresh` | `terms` | read the results again from the ITU instead of the store | off |
 
 The study group, the study period, the meeting and the output file can also
 be set in the environment:
@@ -308,6 +319,7 @@ question about stored data is answered offline.
 | `test_signals` | *"Which test signals does the ITU-T publish for video?"* |
 | `test_signal_files` | *"Which files belong to P.501, and which of them are in force?"* |
 | `download_test_signal` | *"Download the speech signals of Annex E of P.501."* |
+| `search_terms` | *"What does the ITU-T define as X?"* |
 
 Register it with your agent — the command that starts the server and the
 environment it inherits are all it needs:
@@ -446,6 +458,8 @@ source, and [zensical](https://github.com/jr2804/zensical) builds it.
 | [How it works](https://jr2804.github.io/itu-t-documents/how-it-works/) | the parts of the package and the way they work together |
 | [The publications](https://jr2804.github.io/itu-t-documents/publications/) | the recommendations, their editions and the patches that belong to them |
 | [The test signals](https://jr2804.github.io/itu-t-documents/test-signals/) | the files the recommendations test with, their listing and their download |
+| [The terms and definitions](https://jr2804.github.io/itu-t-documents/terminology/) | the terms and abbreviations the recommendations define, and the search for them |
+| [The terminology application](https://jr2804.github.io/itu-t-documents/reference/itu-terminology/) | its endpoint, its parameters and what was measured |
 | [The catalogue of the ITU-T](https://jr2804.github.io/itu-t-documents/catalogue/) | the study periods, the study groups, the working groups, the questions |
 | [The ITU-T DMS](https://jr2804.github.io/itu-t-documents/reference/itu-dms/) | the URL layout and the numbering scheme, as they were measured |
 | [API reference](https://jr2804.github.io/itu-t-documents/reference/api/) | the generated reference of every public class and function |

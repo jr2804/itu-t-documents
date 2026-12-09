@@ -23,13 +23,17 @@ written by hand.
 
 - `index.md` — the landing page of the site.
 - `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`,
-  `publications.md`, `how-it-works.md`, `catalogue.md` — the guide.
+  `publications.md`, `test-signals.md`, `terminology.md`,
+  `how-it-works.md`, `catalogue.md` — the guide.
 - `reference/api.md` — the generated reference. Never edit it by hand.
 - `reference/itu-dms.md` — the write-up of the reverse engineered ITU-T web
   site. It is a record of measurements, not a description of wishes.
 - `reference/publications.md` — the write-up of the catalogue of the
   publications of the ITU. It is a record of measurements as well, and it
   names the state of the services that were not answering.
+- `reference/itu-terminology.md` — the write-up of the terminology
+  application of the ITU: its endpoint, its parameters and what was measured.
+- `terminology.md` — the guide to the terms and definitions of the ITU.
 - `development.md`, `release.md`, `contributing.md` — the development pages.
 - `credits.md`, `license.md`, `code_of_conduct.md` — the boilerplate pages.
 - `assets/figures/` — the sources (`.mmd`, `.py`) and the rendered

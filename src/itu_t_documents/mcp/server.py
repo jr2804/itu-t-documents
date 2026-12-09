@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastmcp import FastMCP
 
-from itu_t_documents.mcp import catalogue, documents, download, meetings, publications, signals, sources
+from itu_t_documents.mcp import catalogue, documents, download, meetings, publications, signals, sources, terminology
 
 #: Instructions shown to the MCP client.
 INSTRUCTIONS = """\
@@ -25,6 +25,10 @@ for.
 The test signals of the ITU-T are public: they are listed by signal, their
 files are archives of up to several gigabytes, and a zip file or a tar ball
 is unpacked when it is downloaded.
+
+The terms and definitions of the ITU are public as well: they are searched in
+the terminology application of the ITU, and the results of a search are kept
+for a day.
 """
 
 #: The MCP server instance.
@@ -50,6 +54,7 @@ mcp.tool(publications.download_recommendation)
 mcp.tool(signals.test_signals)
 mcp.tool(signals.test_signal_files)
 mcp.tool(signals.download_test_signal)
+mcp.tool(terminology.search_terms)
 
 
 def main() -> None:

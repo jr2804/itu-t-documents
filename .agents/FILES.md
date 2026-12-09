@@ -14,7 +14,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | What                   | Where                                                           | Key names                                       |
 | ---------------------- | --------------------------------------------------------------- | ----------------------------------------------- |
 | Package source root    | `src/itu_t_documents/`  | `__init__.py`, `__about__.py` (version)         |
-| CLI entry points       | `src/itu_t_documents/cli/`            | `app.py` (Cyclopts app), `args.py`, `commands.py`, `signals.py` + `signal_args.py` |
+| CLI entry points       | `src/itu_t_documents/cli/`            | `app.py` (Cyclopts app), `args.py`, `commands.py`, `signals.py` + `signal_args.py`, `terminology.py` + `term_args.py` |
 | Test suite             | `tests/`                                                        | `test_*.py`, `conftest.py`                      |
 | Project metadata       | `pyproject.toml`                                                | `[project]`, `[tool.pytest.ini_options]`        |
 | Linter/formatter       | `ruff.toml`                                                     | Ruff rule selection, line length                |
@@ -28,7 +28,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Skills install task    | `.config/mise/conf.d/skills.toml`                               | `[tasks.add-skills]`, skill list                |
 | Release tasks          | `.config/mise/conf.d/release.toml`                              | `[tasks.version]`, `[tasks.build]`, `[tasks.release]` |
 | Documentation build     | `.config/mise/conf.d/docs.toml`                                 | `[tasks.docs]`, the builder and its plugins     |
-| The documentation site  | `docs/`                                                         | `index.md`, `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`, `publications.md`, `catalogue.md` |
+| The documentation site  | `docs/`                                                         | `index.md`, `getting-started.md`, `cli.md`, `python-api.md`, `mcp.md`, `publications.md`, `test-signals.md`, `terminology.md`, `catalogue.md`, `reference/itu-terminology.md` |
 | The agent skill         | `skills/itu-t-documents/`                                       | `SKILL.md`, `references/` — how to use the package |
 | The site navigation     | `zensical.toml`                                                 | `[project] nav`                                 |
 | CI and release         | `.github/workflows/`                                            | `ci.yml`, `release.yml`                         |
@@ -45,12 +45,14 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | HTTP access            | `src/itu_t_documents/http/client.py`                        | `ItuHttpClient`, `ItuClient`, `decode`          |
 | Configuration           | `src/itu_t_documents/config/settings.py`                    | `Settings`, `TomlConfigSource`                  |
 | secretspec credentials  | `src/itu_t_documents/config/secretspec_source.py`           | `secretspec_credentials`, `SecretspecConfigSource` |
-| Metadata store         | `src/itu_t_documents/storage/`                             | `database.py` (`MetadataStore`), `tables.py`, `queries.py`, `documents.py`, `questions.py`, `files.py`, `test_signals.py`, `signal_files.py`, `signal_tables.py`, `migrations.py` |
+| Metadata store         | `src/itu_t_documents/storage/`                             | `database.py` (`MetadataStore`), `tables.py`, `queries.py`, `documents.py`, `questions.py`, `files.py`, `test_signals.py`, `signal_files.py`, `signal_tables.py`, `terminology.py`, `term_tables.py`, `migrations.py` |
 | Document file cache    | `src/itu_t_documents/storage/files.py`                      | `FileCache`                                    |
 | URL builders           | `src/itu_t_documents/urls.py`                               | `listing_url`, `detail_url`, `questions_url`    |
 | High level API         | `src/itu_t_documents/api.py`                                | `ItuDocuments`, `SyncReport`; `api_sync.py`, `api_queries.py`, `api_publications.py`, `api_test_signals.py` |
-| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost`, `PublicationHost`, `SignalHost` — the protocols of the mixins |
+| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost`, `PublicationHost`, `SignalHost`, `TerminologyHost` — the protocols of the mixins |
 | The test signals | `src/itu_t_documents/models/test_signals.py`, `scraping/test_signals.py`, `signal_downloads.py`, `api_test_signals.py`, `test_signals.py` | `TestSignal`, `SignalFile`, `SignalCategory`, `SignalScope`, `SignalArchiveKind`, `signal_key`; `parse_signals`, `parse_signal_files`; `download_signal`; `TestSignalOperations`; `fetch_signals`, `fetch_signal_files`, `sync_signals`, `parse_size`, `SignalCache` |
+| The terms and definitions | `src/itu_t_documents/models/terminology.py`, `models/term_enums.py`, `scraping/terminology.py`, `terminology.py`, `api_terminology.py` | `Term`, `TermQuery`, `TermSectorFilter`, `TermStatusFilter`, `TermTypeFilter`, `parse_terms`, `fetch_terms`, `store_terms`, `TerminologyOperations` |
+| The rows of the terms | `src/itu_t_documents/storage/term_tables.py`, `storage/terminology.py` | `TermRow`, `TermSearchRow`, `TermSearchResultRow`; `write_terms`, `find_terms`, `search_fetched_at` |
 | Tar balls | `src/itu_t_documents/tarballs.py` | `unpack`, `extract_tar`, `is_tar` |
 | The archives          | `src/itu_t_documents/archives.py`                          | `extract_archive`, `is_archive`, `is_document_archive` |
 | MCP server             | `src/itu_t_documents/mcp/`                                  | `server.py` (`mcp`, the list of the tools), one module per group of tools |

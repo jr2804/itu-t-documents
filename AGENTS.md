@@ -94,7 +94,9 @@ change. Summary:
 _Always-injected_ — keep minimal. Everything else → `.agents/` files.
 
 - The ITU-T meeting document pages are ISO-8859-1 and declare no charset — decode
-  them as such. The `net4` pages are UTF-8. See `http/client.py:decode`.
+  them as such. The `net4` pages are UTF-8, and so is the terminology
+  application, which declares none either: `get_text` takes the charset to
+  decode an answer with. See `http/client.py:decode`.
 - The document listings are paginated. Set the `ITUDMS_PageSize` cookie to 900,
   the most the web interface offers, or a listing is silently truncated at 50
   rows; then follow the `Next` link of every page until the last one, because
