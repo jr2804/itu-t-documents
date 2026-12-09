@@ -7,6 +7,11 @@ unpacked, and the files it holds are the documents.
 
 An archive that **is** the document is left alone: an OOXML file
 (``.docx``, ``.xlsx``, ``.pptx``) and an EPUB are archives themselves.
+
+A tar ball is read by :mod:`itu_t_documents.tarballs`, which also picks the
+reader of an archive by its name. A 7z bundle is not unpacked: the ITU
+publishes it in split parts of several gigabytes, and the parts are kept as
+they are.
 """
 
 from __future__ import annotations

@@ -166,3 +166,24 @@ def detail_url_for(ref: DocumentRef) -> str:
         The absolute URL of the detail page.
     """
     return detail_url(ref.document_id)
+
+
+#: The application of the test signal database of the ITU-T.
+SIGNALS_API_URL = "https://www.itu.int/mws/api/testsignals"
+
+
+def signals_url() -> str:
+    """Return the URL that lists every test signal of the ITU-T."""
+    return f"{SIGNALS_API_URL}/allsignals"
+
+
+def signal_files_url(signal_id: int) -> str:
+    """Return the URL that lists the files of one test signal.
+
+    Args:
+        signal_id: The ``ts_id`` of the signal.
+
+    Returns:
+        The URL of the listing of its files.
+    """
+    return f"{SIGNALS_API_URL}/signalfiles?ts_id={signal_id}"

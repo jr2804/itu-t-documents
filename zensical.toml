@@ -18,6 +18,7 @@ nav = [
     { "The Python API" = "python-api.md" },
     { "The MCP server" = "mcp.md" },
     { "The publications" = "publications.md" },
+    { "The test signals" = "test-signals.md" },
     { "How it works" = "how-it-works.md" },
     { "The catalogue of the ITU-T" = "catalogue.md" },
   ] },

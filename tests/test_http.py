@@ -154,6 +154,25 @@ def test_get_file_uses_the_session_client(tmp_path: Path) -> None:
     assert requested == ["https://www.itu.int/rec/dologin_pub.asp?id=T-REC-P.501-202607-I!!PDF-E"]
 
 
+def test_iter_file_streams_the_body_through_the_session_client(tmp_path: Path) -> None:
+    """A large file is streamed in chunks, and a failure is raised before any chunk."""
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        if request.url.path.endswith("missing.zip"):
+            return httpx.Response(404, content=b"gone")
+        return httpx.Response(200, content=b"PK\x03\x04" + b"0" * 5000)
+
+    with _client(tmp_path, handler) as client:
+        chunks = list(client.iter_file("https://www.itu.int/wftp3/public/t/testsignal/P.501/a.zip"))
+        with pytest.raises(httpx.HTTPStatusError):
+            list(client.iter_file("https://www.itu.int/wftp3/public/t/testsignal/P.501/missing.zip"))
+
+    assert b"".join(chunks) == b"PK\x03\x04" + b"0" * 5000
+    assert len(requested) == 2
+
+
 def _client(tmp_path: Path, handler) -> ItuHttpClient:
     """Return an HTTP client wired to a mock transport."""
     settings = Settings(cache_dir=tmp_path)

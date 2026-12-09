@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import io
 import re
+import tarfile
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import httpx
@@ -70,6 +71,10 @@ class FakeClient(ItuClient):
         self.denied = False
         self.missing = False
         self.policy_page = False
+        self.signal_files: dict[str, bytes] = {}
+        self.signal_missing: list[str] = []
+        self.signal_status: int = 404
+        self.signal_answer: bytes | None = None
         self.session = httpx.Client(
             transport=httpx.MockTransport(self._document_handler()),
             follow_redirects=True,
@@ -78,6 +83,10 @@ class FakeClient(ItuClient):
     def get_text(self, url: str) -> str:
         """Return the fixture that matches the requested URL."""
         self.requested.append(url)
+        if "/api/testsignals/allsignals" in url:
+            return self._read("test_signals.json")
+        if "/api/testsignals/signalfiles" in url:
+            return self._read(f"test_signal_files_{url.rsplit('ts_id=', maxsplit=1)[-1]}.json")
         if "loqr.aspx" in url:
             return self._read("questions.html")
         if "sgstructure.aspx" in url:
@@ -121,6 +130,17 @@ class FakeClient(ItuClient):
         """Return the bytes of a publication."""
         self.requested.append(url)
         return self._publication_response(url, httpx.Request("GET", url))
+
+    def iter_file(self, url: str) -> Iterator[bytes]:
+        """Stream the bytes of a file of a test signal, in two chunks."""
+        self.requested.append(url)
+        request = httpx.Request("GET", url)
+        if url in self.signal_missing:
+            httpx.Response(self.signal_status, content=b"not found", request=request).raise_for_status()
+        content = self.signal_answer or self.signal_files.get(url.rsplit("/", maxsplit=1)[-1], signal_archive())
+        middle = len(content) // 2
+        yield content[:middle]
+        yield content[middle:]
 
     def authenticate(self, target: str | None = None) -> httpx.Client:
         """Return the authenticated session.
@@ -213,6 +233,29 @@ def publication_archive() -> bytes:
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("ITU-T_P_1100.pdf", PUBLICATION_BYTES)
         archive.writestr("ITU-T_P_1100.docx", b"PK\x03\x04 word-bytes")
+    return buffer.getvalue()
+
+
+def signal_archive() -> bytes:
+    """Return the zip archive a fake file of a test signal holds."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("speech/AnnexB_1.wav", b"RIFF speech-bytes")
+        archive.writestr("speech/AnnexB_2.wav", b"RIFF more-speech-bytes")
+    return buffer.getvalue()
+
+
+def signal_tarball() -> bytes:
+    """Return a tar ball that holds a zip archive, as the database publishes some."""
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, "w") as archive:
+        archive.writestr("image_1.raw", b"raw-bytes")
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as tar:
+        for name, content in (("vectors.zip", inner.getvalue()), ("readme.txt", b"read me")):
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            tar.addfile(info, io.BytesIO(content))
     return buffer.getvalue()
 
 

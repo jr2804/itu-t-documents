@@ -58,6 +58,10 @@ file that is already in the cache.
   collective letters sit on a public path. A download still needs a TIES
   account unless the file is already in the cache, because the package
   authenticates before it asks the DMS for the file.
+- **The test signals** — the speech, image, video and vector files the
+  recommendations test with, in the public test signal database of the ITU.
+  They are listed per recommendation and downloaded without an account; see
+  [the test signals](test-signals.md).
 
 ## The caches
 
@@ -81,6 +85,8 @@ lists the files and shows how they fit together.
   answer.
 - [The publications](publications.md) — the recommendations of the ITU-T and
   the ITU-R, their editions and the patches that belong to them.
+- [The test signals](test-signals.md) — the files the recommendations test
+  with, their listing and their download.
 - [How it works](how-it-works.md) — the parts of the package and the way they
   work together.
 - [The catalogue of the ITU-T](catalogue.md) — the study periods, the study

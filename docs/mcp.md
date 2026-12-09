@@ -54,6 +54,9 @@ that runs in your shell finds them on its own.
 | `recommendation_packages` | `address`* | *"Which editions of P.501 are there, and what was amended?"* |
 | `recommendation_component` | `address`* | *"In which formats is P.501 published?"* |
 | `download_recommendation` | `address`*, `package`, `file_format`, `language`, `with_patches` | *"Download the English PDF of the current P.501"* |
+| `test_signals` | `category`, `refresh` | *"Which test signals does the ITU-T publish for video?"* |
+| `test_signal_files` | `address`*, `refresh` | *"Which files belong to P.501, and which of them are in force?"* |
+| `download_test_signal` | `address`*, `file`*, `depth` | *"Download the speech signals of Annex E of P.501."* |
 
 A parameter marked with an asterisk is required. Every tool that takes them
 defaults to study group `12` and the current study period; `search_documents`
@@ -131,11 +134,24 @@ force.
 The guide to the publications describes the editions, the patches and the
 archives the ITU publishes a recommendation in.
 
+## The test signals
+
+The **test signals** the recommendations test with — speech, images, videos
+and vectors — are public: `test_signals`, `test_signal_files` and
+`download_test_signal` need no account. A file is an archive of up to several
+gigabytes; a zip file and a tar ball are unpacked when they are downloaded, a
+7z bundle is kept in its split parts. Look at the sizes the listing returns
+before you download one.
+
+[The guide to the test signals](test-signals.md) describes the files, the
+positions and the archives.
+
 ## The catalogue tools
 
-The last four tools answer the questions about the *structure* of the ITU-T:
-which study periods there are, which study groups a period has, which working
-groups and questions a study group has, and which of them deal with a topic.
+The four catalogue tools answer the questions about the *structure* of the
+ITU-T: which study periods there are, which study groups a period has, which
+working groups and questions a study group has, and which of them deal with a
+topic.
 
 ```json
 {

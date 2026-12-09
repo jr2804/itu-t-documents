@@ -143,6 +143,13 @@ _Always-injected_ — keep minimal. Everything else → `.agents/` files.
   not. An edition carries its errata, amendments and corrigenda; the
   catalogue does not list them in the order of time, and a year may hold
   several editions of a recommendation.
+- The test signals of the ITU-T — speech, images, videos, vectors — are
+  public: their listings and files need no TIES account. A listing is read
+  once per signal and kept; a file is downloaded once and answered from the
+  cache. The files are several gigabytes each: they are streamed to the disk,
+  and their bytes are checked before they are stored. The size of a file is
+  written in decimal units (`94.64 MB` is 94 640 000 bytes). A zip file and a
+  tar ball are unpacked; a 7z bundle is kept in its split parts.
 - New behaviour needs a test — the coverage gate is 100%.
 - Never commit credentials. The configuration file lives in
   `~/.config/itu-t-documents`, outside the repository. TIES credentials

@@ -10,7 +10,7 @@ import httpx
 from cyclopts import App
 
 from itu_t_documents.__about__ import __version__
-from itu_t_documents.cli import commands
+from itu_t_documents.cli import commands, signals
 from itu_t_documents.errors import ItuError
 
 
@@ -45,6 +45,7 @@ app.command(commands.default, name="default")
 app.command(commands.auth)
 app.command(commands.download)
 app.command(commands.download_recommendation, name="download-recommendation")
+app.command(signals.download_test_signal, name="download-test-signal")
 app.command(commands.documents)
 app.command(commands.mcp)
 app.command(commands.meetings)
@@ -55,6 +56,9 @@ app.command(commands.search)
 app.command(commands.structure)
 app.command(commands.study_groups, name="study-groups")
 app.command(commands.sync)
+app.command(signals.test_signal_files, name="test-signal-files")
+app.command(signals.test_signal, name="test-signal")
+app.command(signals.test_signals, name="test-signals")
 app.command(commands.top_sources, name="top-sources")
 app.default(commands.default)
 

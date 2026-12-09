@@ -11,7 +11,8 @@ giving it a TIES account and fetching the documents of a meeting.
   the free-threaded build is supported as well.
 - **A TIES account** — only if you want to *download* documents. Everything
   else — the meetings, the questions, the structure of a study group, the
-  metadata of every document — is public and needs no account.
+  metadata of every document, the test signals of the recommendations — is
+  public and needs no account.
 
 A TIES account is a membership of the ITU-T. Ask your study group chair or
 the ITU-T how to get one; see the
@@ -225,6 +226,23 @@ The formats are `PDF`, `MSW` (Word), `ZIP` and `HTM`, the languages are `E`
 `T25-SG12-C-0192`, for example, is available as `MSW-E` only. The command
 names the rendition it could not find rather than writing an empty file.
 
+The test signals of the recommendations — the speech, image, video and
+vector files they test with — need no account at all:
+
+```bash
+itu-t-documents test-signal P.501
+itu-t-documents download-test-signal P.501 3
+```
+
+```text
+/home/you/.cache/itu-t-documents/files/test-signals/17/17114/Speech_Signals_AnnexE/
+  AnnexE/P501_E_EN_mf_FB_48k.wav (624044 bytes)
+  Readme.txt (2561 bytes)
+```
+
+The `3` is the position of a file in the listing of the signal; several of
+the files are archives of several gigabytes.
+
 ## The caches
 
 Everything the package has seen stays on disk, so a second run needs no
@@ -288,3 +306,7 @@ persists.
 - [The MCP server](mcp.md) — the same things for an AI agent.
 - [The catalogue of the ITU-T](catalogue.md) — the study periods, the study
   groups, the working groups and the questions.
+- [The publications](publications.md) — the recommendations, their editions
+  and the patches that belong to them.
+- [The test signals](test-signals.md) — the files the recommendations test
+  with and how to download them.

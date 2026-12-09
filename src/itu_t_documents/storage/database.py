@@ -27,10 +27,15 @@ from itu_t_documents.storage.documents import write_detail, write_document
 from itu_t_documents.storage.migrations import migrate
 from itu_t_documents.storage.publications import PublicationRecord, find_publications, write_publication
 from itu_t_documents.storage.questions import write_question
+from itu_t_documents.storage.signal_tables import SignalFileRow, TestSignalRow
 from itu_t_documents.storage.tables import DocumentRow
 
 #: Name of the SQLite database inside the cache directory.
 DATABASE_FILE = "metadata.db"
+
+#: The tables this module does not name elsewhere; importing a row class
+#: registers its table with the metadata that ``create_all`` reads.
+_REGISTERED_TABLES = (SignalFileRow, TestSignalRow)
 
 
 class MetadataStore:

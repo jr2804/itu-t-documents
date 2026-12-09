@@ -45,6 +45,9 @@ the second question about a meeting is answered without a request to
 - **The recommendations** — the recommendations of the ITU-T and the ITU-R,
   their editions and the errata, amendments and corrigenda that belong to
   them, in force and superseded.
+- **The test signals** — the speech, image, video and vector files the
+  recommendations test with, listed per recommendation and downloaded without
+  an account from the public test signal database of the ITU.
 
 ## Install
 
@@ -140,6 +143,20 @@ itu-t-documents download --document T25-SG12-COL-0001 --format MSW --language F
 The file is written into the file cache and its path is printed. Add
 `--output-file ~/report.docx` to write it somewhere else.
 
+The **test signals** the recommendations test with are public — no account
+is needed. `3` is the position of the file in the listing of the signal:
+
+```bash
+itu-t-documents test-signal P.501
+itu-t-documents download-test-signal P.501 3
+```
+
+```text
+/home/you/.cache/itu-t-documents/files/test-signals/17/17114/Speech_Signals_AnnexE/
+  AnnexE/P501_E_EN_mf_FB_48k.wav (624044 bytes)
+  Readme.txt (2561 bytes)
+```
+
 ## The three interfaces
 
 ### Command line
@@ -159,6 +176,10 @@ The file is written into the file cache and its path is printed. Add
 | `download` | download a document |
 | `recommendation` | show the editions of a recommendation and the patches that belong to them |
 | `download-recommendation` | download an edition of a recommendation |
+| `test-signals` | list the test signals of the ITU-T test signal database |
+| `test-signal` | show a test signal and its files |
+| `test-signal-files` | list the files of a test signal, one per line |
+| `download-test-signal` | download a file of a test signal |
 | `auth` | check whether the TIES credentials are configured and usable |
 | `mcp` | run the MCP server over stdio |
 
@@ -183,6 +204,10 @@ The options:
 | `--output-file`, `-o` | `download` | a path to write the document to | the file cache |
 | `--package` | `recommendation`, `download-recommendation` | the position of the edition: `0` is the oldest, `-1` the newest | the edition in force |
 | `--with-patches` | `download-recommendation` | download the errata, the amendments and the corrigenda of the edition as well | off |
+| `--category` | `test-signals` | the category of the signals: `Voice and audio`, `Still Image`, `Video` or `Other` | every category |
+| `--refresh` | `test-signals`, `test-signal`, `test-signal-files`, `download-test-signal` | read the listing again from the ITU instead of the store | off |
+| `--depth` | `download-test-signal` | how many levels of archives are unpacked: `0` keeps the archive | the depth of the configuration, `1` |
+| `--output-file`, `-o` | `download-test-signal` | a path to write the archive, or the unpacked directory, to | the file cache |
 
 The study group, the study period, the meeting and the output file can also
 be set in the environment:
@@ -236,6 +261,19 @@ with ItuCatalogue() as catalogue:
     # UnknownEntityError: SG12 has no question Q99/12
 ```
 
+The test signals are listed and downloaded without an account:
+
+```python
+from itu_t_documents import ItuDocuments
+from itu_t_documents.models.test_signals import SignalCategory
+
+with ItuDocuments() as api:
+    video = api.test_signals(category=SignalCategory.VIDEO)
+    files = api.test_signal_files("P.501")   # the files in force first
+
+    file, path = api.download_test_signal("P.501", 3)   # by position or by name
+```
+
 See [the guide to the Python API](https://jr2804.github.io/itu-t-documents/python-api/) for the models, the
 metadata store, the file cache and the errors.
 
@@ -266,6 +304,9 @@ question about stored data is answered offline.
 | `recommendation_packages` | *"Which editions of P.501 are there, and what was amended?"* |
 | `recommendation_component` | *"In which formats is P.501 published?"* |
 | `download_recommendation` | *"Download the English PDF of the current P.501"* |
+| `test_signals` | *"Which test signals does the ITU-T publish for video?"* |
+| `test_signal_files` | *"Which files belong to P.501, and which of them are in force?"* |
+| `download_test_signal` | *"Download the speech signals of Annex E of P.501."* |
 
 Register it with your agent — the command that starts the server and the
 environment it inherits are all it needs:
@@ -403,6 +444,7 @@ source, and [zensical](https://github.com/jr2804/zensical) builds it.
 | [The MCP server](https://jr2804.github.io/itu-t-documents/mcp/) | the tools and the questions they answer |
 | [How it works](https://jr2804.github.io/itu-t-documents/how-it-works/) | the parts of the package and the way they work together |
 | [The publications](https://jr2804.github.io/itu-t-documents/publications/) | the recommendations, their editions and the patches that belong to them |
+| [The test signals](https://jr2804.github.io/itu-t-documents/test-signals/) | the files the recommendations test with, their listing and their download |
 | [The catalogue of the ITU-T](https://jr2804.github.io/itu-t-documents/catalogue/) | the study periods, the study groups, the working groups, the questions |
 | [The ITU-T DMS](https://jr2804.github.io/itu-t-documents/reference/itu-dms/) | the URL layout and the numbering scheme, as they were measured |
 | [API reference](https://jr2804.github.io/itu-t-documents/reference/api/) | the generated reference of every public class and function |

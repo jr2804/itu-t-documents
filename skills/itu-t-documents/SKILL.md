@@ -1,6 +1,6 @@
 ---
 name: itu-t-documents
-description: Use when the task asks about ITU-T documents, TIES, the Document Management System, study periods, study groups, working groups, questions under study, meeting lists, document identifiers such as T25-SG12-C-0192, or the Recommendations of the ITU-T and the ITU-R such as P.501 or BT.500 — and when a command line, a Python script or an MCP agent has to find, search or download the meeting documents of an ITU-T study group or the editions of a Recommendation. The package itu-t-documents does that through a CLI, a Python API and an MCP server.
+description: Use when the task asks about ITU-T documents, TIES, the Document Management System, study periods, study groups, working groups, questions under study, meeting lists, document identifiers such as T25-SG12-C-0192, or the Recommendations of the ITU-T and the ITU-R such as P.501 or BT.500, their editions or the test signals they test with — and when a command line, a Python script or an MCP agent has to find, search or download the meeting documents of an ITU-T study group, the editions of a Recommendation or its test signals. The package itu-t-documents does that through a CLI, a Python API and an MCP server.
 license: MIT
 metadata:
   author: Jan.Reimes
@@ -29,6 +29,8 @@ be asked on the command line, and the Python API is the method behind both.
 | The structure of a study group | `itu-t-documents structure --study-group 12` |
 | The editions of a recommendation | `itu-t-documents recommendation P.501` |
 | One edition of a recommendation | `itu-t-documents download-recommendation P.501` |
+| The test signals of a recommendation | `itu-t-documents test-signal P.501` — the files in force come first |
+| One file of a test signal | `itu-t-documents download-test-signal P.501 3` — by position or by name, no account |
 | A question an agent asks | the MCP server: `itu-t-documents mcp` |
 
 The command line and the MCP server are covered in
@@ -93,13 +95,22 @@ in again, report it as a missing membership.
 itu-t-documents mcp                  # speaks MCP over stdio
 ```
 
-The server offers fourteen tools: `list_meetings`, `list_questions`,
+The server offers seventeen tools: `list_meetings`, `list_questions`,
 `documents_for_question`, `contributions_by_source`, `search_documents`,
 `top_sources`, `download_document`, `list_periods`, `list_study_groups`,
 `list_structure`, `search_structure`, `recommendation_packages`,
-`recommendation_component` and `download_recommendation`. Each tool is equivalent to a command
+`recommendation_component`, `download_recommendation`, `test_signals`,
+`test_signal_files` and `download_test_signal`. Each tool is equivalent to a command
 and to a method of the API — see [references/mcp.md](references/mcp.md) for the
 table and for the differences that are deliberate.
+
+Use the test signal tools when the task asks for the files a recommendation
+tests with — speech signals, images, videos, vectors: `test_signals` lists
+the signals (by category when asked), `test_signal_files` the files of one
+signal with their sizes and whether they are in force, and
+`download_test_signal` downloads one of them by position or by name. There is
+no tool for one signal on its own; `test_signal_files` covers it. Look at the
+sizes before a download — several files are archives of several gigabytes.
 
 ## In Python
 
@@ -128,3 +139,9 @@ with ItuDocuments() as api:
   the editions and their patches, the last one being the edition in force.
 - Everything already seen is answerable without a login: the metadata store and
   the file cache are the sources of truth for cached data.
+- The test signals of the ITU-T are public: `test-signals`, `test-signal`,
+  `test-signal-files` and `download-test-signal` need no TIES account. Address a
+  signal by its `ts_id` or by the name of its recommendation (`P.501`,
+  `P Suppl. 23`) and a file by its position in the listing — a superseded file
+  keeps the name of the one in force. A zip file and a tar ball are unpacked, a
+  7z bundle stays in its split parts, one file per part.

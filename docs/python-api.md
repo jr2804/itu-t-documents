@@ -171,6 +171,45 @@ as well: `p501`, `P.501` and `rec p 501` are the same recommendation, and
 the sector is the ITU-T unless the address names another one. The guide to
 the publications describes the editions, the patches and the archives.
 
+### The test signals
+
+The **test signals** the recommendations test with — speech, images, videos
+and vectors — are public. The listing is read from the ITU once and answered
+from the metadata store afterwards, the files once per signal:
+
+```python
+test_signals(*, refresh=False, category: SignalCategory | None = None) -> list[TestSignal]
+test_signal(address: str, *, refresh=False) -> TestSignal
+test_signal_files(address: str, *, refresh=False) -> list[SignalFile]
+download_test_signal(address: str, file: int | str, *, output_file=None, refresh=False, depth=None) -> tuple[SignalFile, Path]
+```
+
+```python
+from itu_t_documents.models.test_signals import SignalCategory
+
+with ItuDocuments() as api:
+    video = api.test_signals(category=SignalCategory.VIDEO)
+    signal = api.test_signal("P.501")        # by ts_id "17" or by name
+    files = api.test_signal_files("P.501")   # the files in force first
+
+    signal.name                # "P.501", the recommendation without "ITU-T "
+    files[0].name             # "Speech_Signals_AnnexB.zip"
+    files[0].status           # <PublicationStatus.IN_FORCE: 'In force'>
+    files[0].kind             # <SignalArchiveKind.ZIP: 'zip'>, "tar", "7z" or None
+
+    file, path = api.download_test_signal("P.501", 3)   # by position or by name
+```
+
+`download_test_signal` returns the file it chose and the path of the download:
+the archive, or the directory it was unpacked into when the depth is at least
+`1` — a zip file and a tar ball are unpacked, a 7z bundle is kept in its split
+parts. `depth` overrides `[general] extract_depth` for that download, and
+`output_file` delivers the archive or the unpacked directory to a path of
+yours. The models are `TestSignal` and `SignalFile` of
+`itu_t_documents.models.test_signals`, with the enums `SignalCategory`,
+`SignalScope` and `SignalArchiveKind`. See
+[the guide to the test signals](test-signals.md).
+
 ### The catalogue
 
 ```python
@@ -293,8 +332,8 @@ the rest. `close()` releases the database connections; `ItuDocuments` does
 it for the store it opened.
 
 The tables are `study_period`, `study_group`, `meeting`, `question`,
-`person`, `document`, `document_source`, `document_question` and
-`document_file`.
+`person`, `document`, `document_source`, `document_question`,
+`document_file`, `test_signal` and `signal_file`.
 
 ## The file cache
 
@@ -323,8 +362,10 @@ Every error of the package derives from `ItuError`:
 | `ScrapingError` | A page of the ITU-T could not be read |
 
 `download` also raises the built-in `FileNotFoundError` when the DMS has no
-rendition that matches the requested format and language. That one is not an
-`ItuError`, so catch it separately if you download by format and language.
+rendition that matches the requested format and language, and
+`download_test_signal` when the ITU publishes no file at the link of a test
+signal. That one is not an `ItuError`, so catch it separately when you
+download.
 
 ```python
 from itu_t_documents import AccessDeniedError, ItuError

@@ -14,7 +14,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | What                   | Where                                                           | Key names                                       |
 | ---------------------- | --------------------------------------------------------------- | ----------------------------------------------- |
 | Package source root    | `src/itu_t_documents/`  | `__init__.py`, `__about__.py` (version)         |
-| CLI entry points       | `src/itu_t_documents/cli/`            | `app.py` (Cyclopts app), `args.py`, `commands.py` |
+| CLI entry points       | `src/itu_t_documents/cli/`            | `app.py` (Cyclopts app), `args.py`, `commands.py`, `signals.py` + `signal_args.py` |
 | Test suite             | `tests/`                                                        | `test_*.py`, `conftest.py`                      |
 | Project metadata       | `pyproject.toml`                                                | `[project]`, `[tool.pytest.ini_options]`        |
 | Linter/formatter       | `ruff.toml`                                                     | Ruff rule selection, line length                |
@@ -45,15 +45,17 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | HTTP access            | `src/itu_t_documents/http/client.py`                        | `ItuHttpClient`, `ItuClient`, `decode`          |
 | Configuration           | `src/itu_t_documents/config/settings.py`                    | `Settings`, `TomlConfigSource`                  |
 | secretspec credentials  | `src/itu_t_documents/config/secretspec_source.py`           | `secretspec_credentials`, `SecretspecConfigSource` |
-| Metadata store         | `src/itu_t_documents/storage/`                             | `database.py` (`MetadataStore`), `tables.py`, `queries.py`, `documents.py`, `questions.py`, `files.py`, `migrations.py` |
+| Metadata store         | `src/itu_t_documents/storage/`                             | `database.py` (`MetadataStore`), `tables.py`, `queries.py`, `documents.py`, `questions.py`, `files.py`, `test_signals.py`, `signal_files.py`, `signal_tables.py`, `migrations.py` |
 | Document file cache    | `src/itu_t_documents/storage/files.py`                      | `FileCache`                                    |
 | URL builders           | `src/itu_t_documents/urls.py`                               | `listing_url`, `detail_url`, `questions_url`    |
-| High level API         | `src/itu_t_documents/api.py`                                | `ItuDocuments`, `SyncReport`; `api_sync.py`, `api_queries.py`, `api_publications.py` |
-| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost`, `PublicationHost` — the protocols of the mixins |
+| High level API         | `src/itu_t_documents/api.py`                                | `ItuDocuments`, `SyncReport`; `api_sync.py`, `api_queries.py`, `api_publications.py`, `api_test_signals.py` |
+| The contracts         | `src/itu_t_documents/interfaces.py`                        | `DocumentHost`, `CatalogueHost`, `PublicationHost`, `SignalHost` — the protocols of the mixins |
+| The test signals | `src/itu_t_documents/models/test_signals.py`, `scraping/test_signals.py`, `signal_downloads.py`, `api_test_signals.py`, `test_signals.py` | `TestSignal`, `SignalFile`, `SignalCategory`, `SignalScope`, `SignalArchiveKind`, `signal_key`; `parse_signals`, `parse_signal_files`; `download_signal`; `TestSignalOperations`; `fetch_signals`, `fetch_signal_files`, `sync_signals`, `parse_size`, `SignalCache` |
+| Tar balls | `src/itu_t_documents/tarballs.py` | `unpack`, `extract_tar`, `is_tar` |
 | The archives          | `src/itu_t_documents/archives.py`                          | `extract_archive`, `is_archive`, `is_document_archive` |
 | MCP server             | `src/itu_t_documents/mcp/`                                  | `server.py` (`mcp`, the list of the tools), one module per group of tools |
-| Recorded ITU-T pages   | `tests/fixtures/`                                               | `*.html`, the input of the parser tests        |
-| Cache directory        | `~/.cache/itu-t-documents/`                                 | `metadata.db`, `http-cache.sqlite`, `files/`   |
+| Recorded ITU-T pages   | `tests/fixtures/`                                               | `*.html`, `test_signal_files_*.json`, the input of the parser tests |
+| Cache directory        | `~/.cache/itu-t-documents/`                                 | `metadata.db`, `http-cache.sqlite`, `files/` (`files/test-signals/<ts_id>/<rec_id>/`) |
 | Configuration file     | `~/.config/itu-t-documents/config.toml`                     | `[credentials]`, `[general]`                   |
 | secretspec manifest    | `~/.config/itu-t-documents/secretspec.toml`                  | `ITU_SECRETSPEC_MANIFEST`, `general.secretspec_manifest` |
 

@@ -86,3 +86,16 @@ class PublicationHost(Protocol):
 
     settings: Settings
     """The configuration the operations take their defaults from."""
+
+
+class SignalHost(Protocol):
+    """What the test signal operations need from the class they are mixed into."""
+
+    client: ItuClient
+    """The HTTP client the operations read the ITU with."""
+
+    store: MetadataStore
+    """The metadata store the operations write the listings and downloads into."""
+
+    settings: Settings
+    """The configuration the operations take their defaults from."""

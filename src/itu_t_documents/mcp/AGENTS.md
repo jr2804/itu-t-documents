@@ -1,6 +1,6 @@
 # ITU-T Documents — MCP Server
 
-The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as fourteen tools.
+The MCP server of the package. `itu-t-documents mcp` speaks the Model Context Protocol over stdio and offers the capability of the package to an AI agent as seventeen tools.
 
 ## Purpose
 
@@ -36,6 +36,9 @@ The three interfaces are one package. Whoever can ask the MCP server something c
 | `recommendation_packages` | `ItuDocuments.recommendation_packages()` | `recommendation` |
 | `recommendation_component` | `ItuDocuments.recommendation_component()` | `recommendation --package` |
 | `download_recommendation` | `ItuDocuments.download_publication()` | `download-recommendation` |
+| `test_signals` | `ItuDocuments.test_signals()` | `test-signals` |
+| `test_signal_files` | `ItuDocuments.test_signal_files()` | `test-signal-files` |
+| `download_test_signal` | `ItuDocuments.download_test_signal()` | `download-test-signal` |
 
 The table is binding. `tests/test_mcp_server.py` reads it and fails when a tool has no row, when the API method of a row does not exist or when the CLI command of a row is not registered.
 
@@ -60,7 +63,7 @@ The differences below are deliberate. Any other difference between a tool and it
 
 ## Work Guidance
 
-- **Layout.** One module per group of questions: `meetings.py`, `documents.py`, `sources.py`, `download.py` and `catalogue.py`, each holding only its tools. `server.py` puts the server together: it owns the server, its instructions and the complete list of the tools. What the tools share lives in `support.py` and `payloads.py`.
+- **Layout.** One module per group of questions: `meetings.py`, `documents.py`, `sources.py`, `download.py`, `catalogue.py` and `signals.py`, each holding only its tools. `server.py` puts the server together: it owns the server, its instructions and the complete list of the tools. What the tools share lives in `support.py` and `payloads.py`.
 - **Adding a tool.** The API has a public method for the question and the command line a command for it. Then, in this order: the tool in the module of its question, its line in `server.py`, its row in the table above, a test of its behaviour in `tests/test_mcp.py`, its entries in `docs/mcp.md` and in the MCP table of `README.md`.
 - **Changing a tool.** Its API method, its command, its row, its tests and its documentation change in the same change as the tool.
 - **The other direction.** A change of the command line or of the API reaches this folder in the same change. The rule is a project rule of the root `AGENTS.md`.

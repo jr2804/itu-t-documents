@@ -8,6 +8,7 @@ client that keeps the TIES cookies for the handshake and the downloads.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Protocol
 
@@ -47,6 +48,23 @@ class ItuClient(Protocol):
 
     def get_file(self, url: str) -> httpx.Response:
         """Return the response of a file, without the HTTP cache."""
+        ...
+
+    def iter_file(self, url: str) -> Iterator[bytes]:
+        """Yield the bytes of a file, without the HTTP cache.
+
+        The files of the test signal database are several gigabytes each;
+        they are streamed and never held whole.
+
+        Args:
+            url: The absolute URL to fetch.
+
+        Yields:
+            The chunks of the body of the file.
+
+        Raises:
+            httpx.HTTPStatusError: When the ITU does not answer the file.
+        """
         ...
 
     def authenticate(self, target: str | None = None) -> httpx.Client:
@@ -148,6 +166,25 @@ class ItuHttpClient:
             The response; the status code has to be checked by the caller.
         """
         return self._session_client.get(url)
+
+    def iter_file(self, url: str) -> Iterator[bytes]:
+        """Stream a file, without the HTTP cache and without a session.
+
+        The files of the test signal database are several gigabytes each;
+        they are streamed to the disk chunk by chunk and never held whole.
+
+        Args:
+            url: The absolute URL to fetch.
+
+        Yields:
+            The chunks of the body of the file.
+
+        Raises:
+            httpx.HTTPStatusError: When the ITU does not answer the file.
+        """
+        with self._session_client.stream("GET", url) as response:
+            response.raise_for_status()
+            yield from response.iter_bytes()
 
     def authenticate(self, target: str | None = None) -> httpx.Client:
         """Log in to the DMS and return the authenticated client.

@@ -42,6 +42,8 @@ Most commands take the study group and the study period. The filters of
 | `sync` | The ITU-T listings, into the metadata store | none |
 | `documents`, `top-sources` | The metadata store only | none |
 | `download` | The file cache, then the ITU-T | TIES, unless the file is cached |
+| `test-signals`, `test-signal`, `test-signal-files` | The metadata store, then the test signal database of the ITU | none |
+| `download-test-signal` | The file cache, then the test signal database of the ITU | none |
 | `auth` | The TIES login | TIES |
 | `mcp` | Every source above, per tool | TIES only for `download_document` |
 
@@ -358,6 +360,142 @@ A publication that the ITU publishes as an archive of documents is
 unpacked, and the files it holds are listed. The
 [guide to the publications](publications.md) describes the editions, the
 patches and the archives.
+
+## The test signals
+
+These commands read the **test signals** the recommendations test with —
+speech, images, videos and vectors — from the test signal database of the
+ITU. They need no account. See
+[the guide to the test signals](test-signals.md).
+
+### `test-signals`
+
+List the test signals: the `ts_id`, the recommendation, the category and the
+title. The listing is read from the ITU once and answered from the metadata
+store afterwards; `--category` narrows it to one category.
+
+```bash
+itu-t-documents test-signals
+itu-t-documents test-signals --category Video
+```
+
+<pre><code> 14  P.50             Voice and audio  Artificial voices
+ 34  P.381            Voice and audio  Technical requirements and test methods for analogue wired headsets or headphones and corresponding universal interface of terminals
+ 17  P.501            Voice and audio  Test signals for use in telephony and other speech-based applications
+</code></pre>
+
+With `--category Video`, the five video signals alone:
+
+<pre><code> 16  H Suppl. 1       Video            Application profile – Sign language and lip-reading real-time conversation using low bit rate video communication
+  5  H.264.1          Video            Conformance specification for ITU-T H.264 advanced video coding
+ 36  H.265.1          Video            Conformance specification for ITU-T H.265 high efficiency video coding
+ 37  H.266.1          Video            Conformance specification for ITU-T H.266 versatile video coding
+ 33  J.341            Video            Objective perceptual multimedia video quality measurement of HDTV for digital cable television in the presence of a full reference
+</code></pre>
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `--category` | `Voice and audio`, `Still Image`, `Video`, `Other` | every category |
+| `--refresh` | Read the listing again from the ITU | off |
+
+### `test-signal`
+
+Show one test signal and its files. The files in force come first; `*`
+marks a file that is in force. The address is the `ts_id` or the name of
+the recommendation, `P.501` or `P Suppl. 23`.
+
+```bash
+itu-t-documents test-signal P.501
+```
+
+```text
+P.501 — Test signals for use in telephony and other speech-based applications
+  ts_id 17, Voice and audio, General scope
+*  0  Speech_Signals_AnnexB.zip  In force  94640000 bytes
+      Speech and Noise Signals Clause B
+*  1  Speech_Signals_AnnexC.zip  In force  29660000 bytes
+      Speech Signals Clause C
+*  2  Speech_Signals_AnnexD.zip  In force  6500000 bytes
+      Speech Signals Clause D
+*  3  Speech_Signals_AnnexE.zip  In force  417810 bytes
+      Speech Signals Clause E
+*  4  Test_Signals_Clause_7.zip  In force  28550000 bytes
+      Test Signals Clause 7
+   5  Speech_Signals_AnnexB.zip  Superseded  94700000 bytes
+      Speech and Noise Signals Clause B
+```
+
+The listing shows the first six of the fourteen files of P.501. The number
+in front of a file is its **position**, the address a download takes. The
+listing of the files is read once per signal and kept; `--refresh` reads it
+again.
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `ADDRESS` | The `ts_id` or the name of the recommendation, as the only positional argument | required |
+| `--refresh` | Read the listing again from the ITU | off |
+
+### `test-signal-files`
+
+List the files of a test signal, one per line: the marker, the position, the
+name, the status and the size — here the five files in force of P.501. It
+takes the same argument and the same option as `test-signal`.
+
+```bash
+itu-t-documents test-signal-files P.501
+```
+
+```text
+*  0  Speech_Signals_AnnexB.zip  In force  94640000 bytes
+*  1  Speech_Signals_AnnexC.zip  In force  29660000 bytes
+*  2  Speech_Signals_AnnexD.zip  In force  6500000 bytes
+*  3  Speech_Signals_AnnexE.zip  In force  417810 bytes
+*  4  Test_Signals_Clause_7.zip  In force  28550000 bytes
+```
+
+### `download-test-signal`
+
+Download a file of a test signal by its position or by its name. A zip file
+and a tar ball are unpacked, and the command prints the directory and the
+files it holds; a 7z bundle is kept in its split parts, and the command
+prints the archive and its size. A file is downloaded once and answered from
+the cache afterwards. Several files are several gigabytes.
+
+```bash
+itu-t-documents download-test-signal P.501 3
+itu-t-documents download-test-signal P.501 Speech_Signals_AnnexE.zip
+```
+
+```text
+/home/you/.cache/itu-t-documents/files/test-signals/17/17114/Speech_Signals_AnnexE/
+  AnnexE/P501_E_EN_mf_FB_48k.wav (624044 bytes)
+  Readme.txt (2561 bytes)
+```
+
+With `--depth 0` the archive is kept as it is, and `--output-file` delivers
+it — or the unpacked directory — to a path of yours:
+
+```bash
+itu-t-documents download-test-signal P.501 Speech_Signals_AnnexE.zip --depth 0 --output-file ~/Speech_Signals_AnnexE.zip
+```
+
+```text
+/home/you/Speech_Signals_AnnexE.zip (427835 bytes)
+```
+
+| Option | Values | Default |
+|--------|--------|---------|
+| `ADDRESS` | The `ts_id` or the name of the recommendation, as the first positional argument | required |
+| `FILE` | The position of the file in the listing, or its name, as the second positional argument | required |
+| `--output-file`, `-o` | A path to deliver the archive, or the unpacked directory, to | the cache |
+| `--refresh` | Read the listing of the files again from the ITU | off |
+| `--depth` | How many levels of archives are unpacked: `0` keeps the archive | the depth of the configuration, `1` |
+
+A name that the listing carries twice — a superseded file keeps the name of
+the one in force — resolves to the first of them, the one in force. When the
+ITU answers with a page instead of the file, the command fails rather than
+storing the page; when it publishes no file at the link, the command names
+the link.
 
 ## The accounts and the server
 
