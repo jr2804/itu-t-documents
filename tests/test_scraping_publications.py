@@ -196,6 +196,24 @@ def test_the_components_of_an_implementers_guide_are_read() -> None:
     assert all(component.id.recommendation.number == "Imp863" for component in components)
 
 
+def test_the_links_of_the_pages_are_read_as_the_ids_are() -> None:
+    """The pattern of the links of a page accepts every id the model accepts."""
+    from itu_t_documents.scraping import publications
+
+    for identifier in ("T-REC-P.Imp863-201111-S!OthIi", "T-REC-P.Imp863.1-202001-I", "T-REC-G.722.2-200301-I!App1"):
+        assert ComponentId.parse(identifier) is not None
+        assert publications._COMPONENT_RE.match(f"parent={identifier}") is not None
+        assert publications._RECOMMENDATION_RE.match(f"parent={identifier.split('-2')[0]}") is not None
+
+
+def test_a_guide_in_lower_case_is_not_read_as_an_edition() -> None:
+    """A link whose patch is not matched whole is refused, not cut to its edition."""
+    page = '<table><tr><td><a href="?parent=T-REC-P.Imp863-201111-S!OthIi">P.Imp863 (11/2011)</a></td><td>Guide</td><td>Superseded</td></tr></table>'
+    components = parse_components(page, RecommendationId.parse("P.Imp863"))
+
+    assert [(str(component.id.kind), component.id.ordinal) for component in components] == [("OTHER", 2)]
+
+
 def fixture(name: str) -> str:
     """Return the recorded page of the ITU."""
     return (FIXTURES / name).read_text(encoding="utf-8")

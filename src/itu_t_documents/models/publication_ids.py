@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from itu_t_documents.errors import UnknownEntityError
 from itu_t_documents.models.publication_enums import (
@@ -38,6 +38,19 @@ __all__ = [
     "RecommendationId",
 ]
 
+#: The number of a recommendation as the ITU writes it: a part of its own
+#: (``722.2``), a supplement (``Sup4``) or an implementer's guide (``Imp863``).
+NUMBER_PATTERN = r"(?:sup\d+(?:\.\d+)*|imp\d+(?:\.\d+)*|\d+(?:\.\d+)*)"
+
+#: A patch as the ITU writes it after the bang: the letters of its kind and
+#: an ordinal in digits or in Roman numerals. The letters are read
+#: reluctantly, so that ``OthII`` is the kind ``Oth`` and the ordinal ``II``;
+#: the ordinal is bounded, so that a long input is refused at once.
+PATCH_PATTERN = r"![a-z]+?(?:\d+|[ivx]{1,7})"
+
+#: The ordinal of a patch in Roman numerals, in the spelling the ITU uses.
+_ROMAN_ORDINAL = r"(?:x{0,3}(?:ix|iv|v?i{0,3}))"
+
 #: An address as a user writes it. The sector is only read when it is named
 #: with a separator or with the word "rec", so that "t800" stays the
 #: recommendation T.800 of the ITU-T. The dot between the series and the
@@ -50,18 +63,16 @@ _ADDRESS_RE = re.compile(
     r")?"
     r"(?P<series>[a-z]{1,3})"
     r"\.?"
-    r"(?P<number>imp\d+(?:\.\d+)*|sup\d+(?:\.\d+)*|\d+(?:\.\d+)*)$"
+    r"(?P<number>imp\.?\d+(?:\.\d+)*|sup\.?\d+(?:\.\d+)*|\d+(?:\.\d+)*)$"
 )
 
-#: The id of a component as the ITU writes it. The letters of a patch are
-#: read reluctantly, so that ``OthII`` is the kind ``Oth`` and the ordinal
-#: ``II``.
+#: The id of a component as the ITU writes it. The patterns are shared with
+#: the parsers of the pages of the catalogue, so that both read the same ids.
 _COMPONENT_RE = re.compile(
-    r"^(?P<sector>[trd])-rec-(?P<series>[a-z]{1,3})\."
-    r"(?P<number>imp\d+(?:\.\d+)*|sup\d+(?:\.\d+)*|\d+(?:\.\d+)*)"
+    r"^(?P<sector>[trd])-rec-(?P<series>[a-z]{1,3})\.(?P<number>" + NUMBER_PATTERN + r")"
     r"(?:-(?P<version>\d+))?"
     r"-(?P<month>\d{6})-(?P<status>[a-z])"
-    r"(?:!(?P<patch>[a-z]+?)(?P<ordinal>\d+|[ivx]+))?$",
+    r"(?:!(?P<patch>[a-z]+?)(?P<ordinal>\d+|[ivx]{1,7}))?$",
     re.IGNORECASE,
 )
 
@@ -142,9 +153,25 @@ class ComponentId(BaseModel):
     patch: str = ""
     """The patch as the ITU writes it after the bang, e.g. ``Amd1`` or ``OthII``.
 
-    It is empty for an edition, and for a patch that was built from its kind
-    and its ordinal: the id is then written from those.
+    It is empty for an edition. It is written from the kind and the ordinal
+    of a patch of a known kind, whatever the case they were read in; an
+    other component keeps its letters, e.g. ``Oth`` or ``App``.
     """
+
+    @model_validator(mode="after")
+    def _write_the_patch_once(self) -> ComponentId:
+        """Write the patch of a known kind from its kind and its ordinal."""
+        patch = self.patch
+        if not self.is_patch:
+            patch = ""
+        elif self.kind is not ComponentKind.OTHER:
+            patch = f"{PATCH_LETTERS_INVERSE[self.kind]}{self.ordinal}"
+        elif (match := re.fullmatch(r"([A-Za-z]+?)(\d+|[ivx]+)", self.patch)) is not None:
+            letters, ordinal = match.groups()
+            patch = f"{letters[:1].upper()}{letters[1:].lower()}{ordinal if ordinal.isdigit() else ordinal.upper()}"
+        # The model is frozen: the validator is the one that writes the field.
+        object.__setattr__(self, "patch", patch)
+        return self
 
     @property
     def is_patch(self) -> bool:
@@ -216,9 +243,9 @@ def _number(raw: str) -> tuple[str, PublicationKind]:
     """Return the number of a recommendation as the ITU writes it, and its kind."""
     lowered = raw.lower()
     if lowered.startswith("sup"):
-        return raw[3:], PublicationKind.SUPPLEMENT
+        return re.sub(r"^sup\.?", "", raw, flags=re.IGNORECASE), PublicationKind.SUPPLEMENT
     if lowered.startswith("imp"):
-        return f"Imp{raw[3:]}", PublicationKind.RECOMMENDATION
+        return f"Imp{re.sub(r'^imp\.?', '', raw, flags=re.IGNORECASE)}", PublicationKind.RECOMMENDATION
     return raw, PublicationKind.RECOMMENDATION
 
 
@@ -226,6 +253,8 @@ def _ordinal(text: str) -> int:
     """Return the ordinal of a patch, written in digits or in Roman numerals."""
     if text.isdigit():
         return int(text)
+    if re.fullmatch(_ROMAN_ORDINAL, text.lower()) is None:
+        raise UnknownEntityError(f"'{text}' is not the ordinal of a patch")
     values = [_ROMAN[char] for char in text.lower()]
     total = 0
     for index, value in enumerate(values):

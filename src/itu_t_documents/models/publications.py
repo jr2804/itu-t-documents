@@ -42,7 +42,9 @@ __all__ = [
 #: its base and the month of its own approval for a patch.
 _LABEL_RE = re.compile(
     r"^(?P<name>[A-Za-z]+\.[A-Za-z0-9]+(?:\.\d+)*)(?:-(?P<version>\d+))?"
-    r" \((?P<first>[^)]*)\)"
+    r"(?: \((?P<first>[^)]*)\))?"
+    r"(?: (?P<part>Annex|Appendix) (?P<letter>[A-Z](?![a-z])))?"
+    r"(?: \((?P<middle>[^)]*)\))?"
     r"(?: (?P<kind>Erratum|Amendment|Corrigendum) (?P<ordinal>\d+))?"
     r"(?: \((?P<second>[^)]*)\))?$"
 )
@@ -130,7 +132,9 @@ def parse_label(label: str) -> ComponentLabel:
     match = _LABEL_RE.match(label.strip())
     if match is None:
         return ComponentLabel()
-    first = match["first"].strip()
-    base_year = int(first) if first.isdigit() and len(first) == 4 else None
+    # The year of the base is the first group that is a year: an annex or an
+    # appendix names it after its letter, a patch of the edition before its kind.
+    groups = (match["first"], match["middle"])
+    base_year = next((int(group) for group in groups if group and group.strip().isdigit() and len(group.strip()) == 4), None)
     ordinal = int(match["ordinal"]) if match["ordinal"] else None
     return ComponentLabel(base_year=base_year, ordinal=ordinal)

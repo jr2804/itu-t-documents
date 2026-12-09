@@ -55,12 +55,17 @@ T-REC-P.501-202607-T!Cor1     a corrigendum of an edition
 T-REC-G.711.1-201209-I         an edition of a part of a recommendation
 T-REC-G.722.2-200201-I!App1   an appendix of an edition
 T-REC-P.Imp863-201601-S!Oth1  an implementer's guide, published with an edition
+T-REC-G.722.2-200201-I!AnnA   an annex of an edition
+T-REC-G.722.2-200307-I!AnnB-Err1   an erratum of an annex
 ```
 
 The kinds of a patch are `Err` (erratum), `Amd` (amendment) and `Cor`
 (corrigendum). A component under other letters is a patch as well: `App`
 is an appendix, `Oth` another one, an implementer's guide for example; an
-ordinal may be written in Roman numerals (`!OthII`). The letter after the
+ordinal may be written in Roman numerals (`!OthII`). The catalogue of
+G.722.2 (read on 2026-12-09) also names annexes (`!AnnA` to `!AnnF`) and the
+patches of an annex or an appendix (`!AnnB-Err1`, `!App1-Amd1`): all of them
+are read as patches of the kind other. The letter after the
 month is not the status of the component: the corrigendum of P.501 carries
 a `T` and is superseded.
 

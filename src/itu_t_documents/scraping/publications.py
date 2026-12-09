@@ -25,7 +25,7 @@ from itu_t_documents.models.publication_enums import (
     PublicationStatus,
     Sector,
 )
-from itu_t_documents.models.publication_ids import ComponentId, RecommendationId
+from itu_t_documents.models.publication_ids import NUMBER_PATTERN, PATCH_PATTERN, ComponentId, RecommendationId
 from itu_t_documents.models.publications import Component, Rendition
 from itu_t_documents.scraping.pages import clean_text, parse_page, scraping_error
 from itu_t_documents.scraping.publication_tables import (
@@ -50,19 +50,21 @@ CATALOGUE_URL = "https://www.itu.int/rec/recommendation.asp"
 #: The link of a series of the catalogue.
 _SERIES_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3})\b")
 
-#: The link of a recommendation of a series. A number may name a part of
-#: its own (``G.711.1``) or an implementer's guide (``P.Imp863``).
-_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|Imp\d+|\d+(?:\.\d+)*))\b")
+#: The link of a recommendation of a series. The patterns of the number and
+#: of the patch are those of the ids, so that a page is read as an id is.
+_RECOMMENDATION_RE = re.compile(r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\." + NUMBER_PATTERN + r")\b", re.IGNORECASE)
 
-#: The link of a component of a recommendation. A patch is named by the
-#: letters of its kind and an ordinal in digits or in Roman numerals.
+#: The link of a component of a recommendation.
 _COMPONENT_RE = re.compile(
-    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\.(?:Sup\d+|Imp\d+|\d+(?:\.\d+)*)(?:-\d+)?-\d{6}-[A-Z]"
-    r"(?:![A-Za-z]+?(?:\d+|[IVX]+))?)\b"
+    r"parent=(?P<key>[TRD]-REC-[A-Z]{1,3}\." + NUMBER_PATTERN + r"(?:-\d+)?-\d{6}-[A-Z](?:" + PATCH_PATTERN + r")?)\b",
+    re.IGNORECASE,
 )
 
 #: The title of a component: its name and its title.
-_TITLE_RE = re.compile(r"^\s*[A-Za-z0-9.\-]+(?:\s*\([^)]*\))?\s*:\s*(?P<title>.+)$", re.MULTILINE)
+_TITLE_RE = re.compile(
+    r"^\s*[A-Za-z]+\.[A-Za-z0-9.\-]+(?:[ \-]+(?:Annex|Appendix|Implementers?'? Guide)[ \-]*[IVX0-9]+)?(?:\s*\([^)]*\))?\s*:\s*(?P<title>.+)$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 #: The languages the catalogue names, with the code of the ITU.
 _LANGUAGES: dict[str, str] = {
